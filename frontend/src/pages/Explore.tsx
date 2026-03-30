@@ -112,69 +112,67 @@ function PlaceDetail({ stateSlug, placeSlug }: { stateSlug: string; placeSlug: s
   const gallery = place.gallery || [place.img];
 
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <div className="w-full flex-1 flex flex-col bg-background">
       {/* ── Hero with Image Gallery ── */}
-      <section className="relative w-full">
-        <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
-          <img src={gallery[activeGalleryIdx]} alt={place.name} className="w-full h-full object-cover transition-all duration-500" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-black/20 to-transparent" />
+      <section className="relative w-full h-[60vh] md:h-[70vh]">
+        <img src={gallery[activeGalleryIdx]} alt={place.name} className="w-full h-full object-cover transition-all duration-700 ease-in-out" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-black/30" />
 
-          {/* Nav */}
-          <div className="absolute top-4 left-4 z-10">
-            <Link to={`/explore/${stateSlug}`} className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 backdrop-blur-sm text-white text-sm hover:bg-black/60 transition-colors">
-              <ArrowLeft className="w-4 h-4" /> {stateInfo.name}
-            </Link>
+        {/* Nav & Breadcrumbs */}
+        <div className="absolute top-6 left-6 z-10">
+          <Link to={`/explore/${stateSlug}`} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white text-sm font-bold hover:bg-black/50 transition-colors shadow-lg">
+            <ArrowLeft className="w-4 h-4" /> Back to {stateInfo.name}
+          </Link>
+        </div>
+
+        {/* Gallery Controls */}
+        {gallery.length > 1 && (
+          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 flex items-center gap-3 z-10 bg-black/40 px-4 py-2 rounded-full backdrop-blur-md">
+            {gallery.map((_, i) => (
+              <button key={i} onClick={() => setActiveGalleryIdx(i)} className={`w-2 h-2 rounded-full transition-all ${i === activeGalleryIdx ? 'w-6 bg-white' : 'bg-white/50 hover:bg-white/80'}`} />
+            ))}
           </div>
+        )}
 
-          {/* Gallery dots */}
-          {gallery.length > 1 && (
-            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
-              {gallery.map((_, i) => (
-                <button key={i} onClick={() => setActiveGalleryIdx(i)} className={`w-2.5 h-2.5 rounded-full transition-all ${i === activeGalleryIdx ? 'bg-white scale-125' : 'bg-white/40 hover:bg-white/70'}`} />
-              ))}
-            </div>
-          )}
-
-          {/* Gallery arrows */}
-          {gallery.length > 1 && (
-            <>
-              <button onClick={() => setActiveGalleryIdx(i => (i - 1 + gallery.length) % gallery.length)} className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/60 transition-colors z-10">
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button onClick={() => setActiveGalleryIdx(i => (i + 1) % gallery.length)} className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black/60 transition-colors z-10">
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-
-          {/* View all button */}
-          {gallery.length > 1 && (
-            <button onClick={() => setShowFullGallery(true)} className="absolute bottom-20 right-4 flex items-center gap-2 px-3 py-2 rounded-xl bg-black/40 backdrop-blur-sm text-white text-xs font-bold hover:bg-black/60 transition-colors z-10">
-              <ImageIcon className="w-3.5 h-3.5" /> View all {gallery.length} photos
+        {/* Gallery arrows */}
+        {gallery.length > 1 && (
+          <>
+            <button onClick={() => setActiveGalleryIdx(i => (i - 1 + gallery.length) % gallery.length)} className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-vercel-violet transition-colors z-10">
+              <ChevronLeft className="w-6 h-6" />
             </button>
-          )}
+            <button onClick={() => setActiveGalleryIdx(i => (i + 1) % gallery.length)} className="absolute right-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-vercel-violet transition-colors z-10">
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          </>
+        )}
 
-          {/* Title overlay */}
-          <div className="absolute bottom-6 left-0 right-0 px-6">
-            <div className="max-w-7xl mx-auto">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    {place.tags.map(tag => <span key={tag} className="text-[10px] px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white font-bold">{tag}</span>)}
-                  </div>
-                  <h1 className="text-3xl md:text-5xl font-black text-white drop-shadow-lg">{place.name}</h1>
-                  <p className="text-white/70 mt-1 flex items-center gap-2"><MapPin className="w-4 h-4" /> {stateInfo.name}, India</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-3 py-2 rounded-xl text-white">
-                    <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                    <span className="font-bold">{place.rating}</span>
-                  </div>
-                  <span className="bg-black/40 backdrop-blur-sm text-white text-xs font-bold px-3 py-2 rounded-xl">{place.budget}</span>
-                  <button className="p-2 rounded-xl bg-black/40 backdrop-blur-sm text-white hover:bg-red-500/80 transition-colors"><Heart className="w-4 h-4" /></button>
-                  <button className="p-2 rounded-xl bg-black/40 backdrop-blur-sm text-white hover:bg-white/20 transition-colors"><Share2 className="w-4 h-4" /></button>
-                </div>
+        {/* View all button */}
+        {gallery.length > 1 && (
+          <button onClick={() => setShowFullGallery(true)} className="absolute top-6 right-6 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-md border border-white/10 text-white text-sm font-bold hover:bg-black/50 transition-colors z-10 shadow-lg">
+            <ImageIcon className="w-4 h-4" /> View Gallery ({gallery.length})
+          </button>
+        )}
+
+        {/* Title overlay */}
+        <div className="absolute bottom-0 left-0 right-0 px-6 pb-12">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                {place.tags.map(tag => <span key={tag} className="text-[11px] px-3 py-1.5 rounded-lg bg-vercel-violet border border-vercel-violet/50 text-white font-black uppercase tracking-wider shadow-sm">{tag}</span>)}
               </div>
+              <h1 className="text-4xl md:text-7xl font-black text-white drop-shadow-2xl tracking-tight leading-tight">{place.name}</h1>
+              <p className="text-white/90 text-lg flex items-center gap-2 mt-2 font-medium drop-shadow-md"><MapPin className="w-5 h-5 text-vercel-violet" /> {stateInfo.name}, India</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-2xl text-white shadow-xl">
+                <Star className="w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow-sm" />
+                <span className="font-bold text-lg">{place.rating}</span>
+              </div>
+              <div className="bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-2xl text-white shadow-xl flex items-center gap-2 font-bold">
+                <IndianRupee className="w-5 h-5 text-green-400" /> {place.budget}
+              </div>
+              <button className="p-3.5 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 text-white hover:bg-red-500 hover:border-red-500 transition-all shadow-xl group"><Heart className="w-5 h-5 group-hover:fill-white" /></button>
+              <button className="p-3.5 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 text-white hover:bg-vercel-violet hover:border-vercel-violet transition-all shadow-xl"><Share2 className="w-5 h-5" /></button>
             </div>
           </div>
         </div>
@@ -182,12 +180,17 @@ function PlaceDetail({ stateSlug, placeSlug }: { stateSlug: string; placeSlug: s
 
       {/* ── Full Gallery Modal ── */}
       {showFullGallery && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowFullGallery(false)}>
-          <button className="absolute top-4 right-4 text-white p-2 rounded-full hover:bg-white/10"><X className="w-6 h-6" /></button>
-          <div className="w-full max-w-5xl" onClick={e => e.stopPropagation()}>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-12 transition-opacity" onClick={() => setShowFullGallery(false)}>
+          <button className="absolute top-6 right-6 text-white/70 hover:text-white p-3 rounded-full hover:bg-white/10 transition-colors bg-black/50"><X className="w-8 h-8" /></button>
+          <div className="w-full max-w-6xl max-h-full overflow-y-auto scrollbar-hide" onClick={e => e.stopPropagation()}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {gallery.map((img, i) => (
-                <img key={i} src={img} alt={`${place.name} ${i + 1}`} className="w-full h-48 md:h-56 object-cover rounded-xl cursor-pointer hover:opacity-80 transition-opacity" onClick={() => { setActiveGalleryIdx(i); setShowFullGallery(false); }} />
+                <div key={i} className="relative group rounded-2xl overflow-hidden cursor-pointer aspect-video md:aspect-square" onClick={() => { setActiveGalleryIdx(i); setShowFullGallery(false); }}>
+                   <img src={img} alt={`${place.name} ${i + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                   <div className="absolute inset-0 bg-vercel-violet/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                     <ImageIcon className="w-8 h-8 text-white drop-shadow-lg" />
+                   </div>
+                </div>
               ))}
             </div>
           </div>
@@ -195,39 +198,39 @@ function PlaceDetail({ stateSlug, placeSlug }: { stateSlug: string; placeSlug: s
       )}
 
       {/* ── Quick Info Cards ── */}
-      <section className="max-w-7xl mx-auto w-full px-4 -mt-3 relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <section className="max-w-7xl mx-auto w-full px-4 -mt-6 relative z-20">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Best Time', value: place.bestTime || 'Any Season', icon: Clock, color: 'text-blue-500 bg-blue-500/10' },
-            { label: 'Safety', value: place.safetyRating || 'Safe', icon: Compass, color: 'text-green-500 bg-green-500/10' },
-            { label: 'Avg Cost', value: place.avgCost || '₹2,000/day', icon: IndianRupee, color: 'text-amber-500 bg-amber-500/10' },
-            { label: 'Category', value: place.category, icon: MapPin, color: 'text-vercel-violet bg-vercel-violet/10' },
+            { label: 'Best Time to Visit', value: place.bestTime || 'Any Season', icon: Clock, color: 'text-blue-500 bg-blue-500/10 border-blue-500/20' },
+            { label: 'Safety Rating', value: place.safetyRating || 'Safe', icon: Compass, color: 'text-green-500 bg-green-500/10 border-green-500/20' },
+            { label: 'Average Cost', value: place.avgCost || '₹2,000/day', icon: IndianRupee, color: 'text-amber-500 bg-amber-500/10 border-amber-500/20' },
+            { label: 'Category', value: place.category, icon: MapPin, color: 'text-vercel-violet bg-vercel-violet/10 border-vercel-violet/20' },
           ].map(info => (
-            <div key={info.label} className="p-4 rounded-2xl bg-card border border-border flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl ${info.color} flex items-center justify-center shrink-0`}>
-                <info.icon className="w-5 h-5" />
+            <div key={info.label} className={`px-5 py-4 rounded-2xl bg-card border shadow-lg flex flex-col md:flex-row items-start md:items-center gap-4 hover:-translate-y-1 transition-transform ${info.color.split(' ')[2]}`}>
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${info.color.split(' ').slice(0, 2).join(' ')}`}>
+                <info.icon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{info.label}</p>
-                <p className="text-sm font-bold text-foreground">{info.value}</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">{info.label}</p>
+                <p className="text-base font-black text-foreground">{info.value}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Tabs ── */}
-      <section className="max-w-7xl mx-auto w-full px-4 mt-8">
-        <div className="flex gap-1 border-b border-border overflow-x-auto pb-px">
+      {/* ── Tabs Content Area ── */}
+      <section className="max-w-7xl mx-auto w-full px-4 mt-12 mb-20">
+        <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide border-b border-border/50">
           {(['overview', 'hotels', 'food', 'transport', 'tips'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveInfoTab(tab)}
-              className={`px-5 py-3 text-sm font-semibold whitespace-nowrap transition-all border-b-2 ${activeInfoTab === tab ? 'border-vercel-violet text-vercel-violet' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+              className={`px-6 py-3 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-sm flex items-center gap-2 border ${activeInfoTab === tab ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:bg-secondary hover:text-foreground'}`}
             >
               {tab === 'overview' && '📋 Overview'}
-              {tab === 'hotels' && `🏨 Hotels (${place.hotels?.length || 0})`}
-              {tab === 'food' && `🍜 Food (${place.foods?.length || 0})`}
+              {tab === 'hotels' && `🏨 Accommodations (${place.hotels?.length || 0})`}
+              {tab === 'food' && `🍛 Local Food (${place.foods?.length || 0})`}
               {tab === 'transport' && `🚌 Transport (${place.transport?.length || 0})`}
               {tab === 'tips' && `💡 Tips (${place.tips?.length || 0})`}
             </button>
@@ -396,6 +399,7 @@ function StateDetail({ stateSlug }: { stateSlug: string }) {
   const [sortBy, setSortBy] = useState('rating-desc');
   const [budgetFilter, setBudgetFilter] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   const stateInfo = STATES_DATA.find(s => s.slug === stateSlug);
   const places = STATE_PLACES[stateSlug] || defaultPlaces;
@@ -415,124 +419,184 @@ function StateDetail({ stateSlug }: { stateSlug: string }) {
     return list;
   }, [search, activeCategory, sortBy, budgetFilter, places]);
 
-  if (!stateInfo) return <div className="p-12 text-center text-foreground">State not found</div>;
+  if (!stateInfo) return <div className="p-12 text-center text-foreground font-bold text-xl">State not found</div>;
 
   return (
     <div className="w-full flex-1 flex flex-col">
       {/* Hero */}
-      <section className="relative w-full h-[45vh] overflow-hidden">
-        <img src={stateInfo.img} alt={stateInfo.name} className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-black/30 to-transparent" />
-        <div className="absolute top-4 left-4">
-          <Link to="/explore" className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 backdrop-blur-sm text-white text-sm hover:bg-black/60 transition-colors">
+      <section className="relative w-full h-[45vh] md:h-[55vh] overflow-hidden">
+        <img src={stateInfo.img} alt={stateInfo.name} className="w-full h-full object-cover scale-105" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-black/40 to-transparent" />
+        <div className="absolute top-6 left-6 z-10">
+          <Link to="/explore" className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/40 backdrop-blur-md text-white text-sm font-bold hover:bg-black/60 transition-colors shadow-sm">
             <ArrowLeft className="w-4 h-4" /> All States
           </Link>
         </div>
-        <div className="absolute bottom-8 left-0 right-0 text-center text-white px-4">
-          <h1 className="text-4xl md:text-6xl font-black drop-shadow-lg">{stateInfo.name}</h1>
-          <p className="text-white/70 mt-2 max-w-xl mx-auto">{stateInfo.tagline}</p>
-          <div className="flex items-center justify-center gap-6 mt-4">
-            <span className="text-sm text-white/60">📍 {stateInfo.places} places</span>
-            <span className="text-sm text-white/60">🌤️ Best: {stateInfo.bestSeason}</span>
-            <span className="text-sm text-white/60">🏷️ {stateInfo.category}</span>
+        <div className="absolute bottom-10 left-0 right-0 px-6">
+          <div className="max-w-7xl mx-auto text-center md:text-left transition-all">
+            <h1 className="text-5xl md:text-7xl font-black text-white drop-shadow-xl tracking-tight mb-2">{stateInfo.name}</h1>
+            <p className="text-white/80 text-lg md:text-xl mt-2 max-w-2xl font-medium drop-shadow-md">{stateInfo.tagline}</p>
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-6">
+              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md text-white text-sm font-bold shadow-sm">📍 {stateInfo.places} places</span>
+              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md text-white text-sm font-bold shadow-sm">🌤️ Best: {stateInfo.bestSeason}</span>
+              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-vercel-violet/80 backdrop-blur-md text-white text-sm font-bold shadow-sm">🏷️ {stateInfo.category}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Category Tabs */}
-      <section className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {PLACE_CATEGORIES.map(cat => (
-              <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${activeCategory === cat.id ? 'bg-vercel-violet text-white shadow-md' : 'bg-secondary border border-border text-foreground hover:bg-vercel-violet/10'}`}>
-                {cat.icon} {cat.label}
+      <div className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full flex flex-col md:flex-row gap-8">
+        
+        {/* Mobile Filter Toggle */}
+        <button 
+          onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)} 
+          className="md:hidden flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-card border border-border shadow-sm font-bold text-foreground active:scale-[0.98] transition-all"
+        >
+          <Filter className="w-5 h-5" /> Filter & Sorting
+        </button>
+
+        {/* Left Sidebar */}
+        <aside className={`w-full md:w-72 shrink-0 transition-all duration-300 ease-in-out ${isMobileFilterOpen ? 'block' : 'hidden md:block'}`}>
+          <div className="sticky top-24 space-y-6">
+            <div className="p-6 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg">
+              <h3 className="font-bold text-xl text-foreground mb-6 flex items-center gap-2 border-b border-border pb-4">
+                <SlidersHorizontal className="w-5 h-5 text-vercel-violet"/> Filters & Sorting
+              </h3>
+              
+              <div className="space-y-5">
+                {/* Search */}
+                <div>
+                  <label className="text-sm font-bold text-foreground mb-2 block">Search {stateInfo.name}</label>
+                  <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Places, activities..." className="w-full pl-10 pr-4 py-2.5 bg-background border border-border text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow" />
+                  </div>
+                </div>
+
+                {/* Budget */}
+                <div>
+                  <label className="text-sm font-bold text-foreground mb-2 block">Budget Tier</label>
+                  <select value={budgetFilter} onChange={e => setBudgetFilter(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
+                    <option value="All">💰 All Budgets</option>
+                    {FILTERS.budget.map(b => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+
+                {/* Sort */}
+                <div>
+                   <label className="text-sm font-bold text-foreground mb-2 block">Sort By</label>
+                   <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
+                     {SORT_OPTIONS.filter(s => s.id.startsWith('rating') || s.id.startsWith('name')).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+                   </select>
+                </div>
+
+                {/* Clear Filters */}
+                <button 
+                  onClick={() => { setSearch(''); setActiveCategory('All'); setBudgetFilter('All'); setSortBy('rating-desc'); }} 
+                  className="w-full py-3 mt-4 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-xl font-bold transition-colors"
+                >
+                   Clear All Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0">
+          
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+            {/* Top category pills */}
+            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide flex-1">
+              {PLACE_CATEGORIES.map(cat => (
+                <button 
+                  key={cat.id} 
+                  onClick={() => setActiveCategory(cat.id)} 
+                  className={`px-5 py-2.5 rounded-[2rem] text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${activeCategory === cat.id ? 'bg-vercel-violet text-white border-vercel-violet shadow-md' : 'bg-card border-border text-foreground hover:bg-vercel-violet/10 hover:border-vercel-violet/30'}`}
+                >
+                  {cat.icon} {cat.label}
+                </button>
+              ))}
+            </div>
+
+            {/* View toggle */}
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-sm font-semibold text-muted-foreground bg-secondary px-3 py-1.5 rounded-lg border border-border">{filtered.length} results</span>
+              <div className="flex gap-1 bg-secondary rounded-xl border border-border p-1">
+                <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Grid3X3 className="w-4 h-4" /></button>
+                <button onClick={() => setViewMode('list')} className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}><List className="w-4 h-4" /></button>
+              </div>
+            </div>
+          </div>
+
+          {/* Grid View */}
+          {viewMode === 'grid' && (
+            <div className="flex flex-wrap gap-5">
+              {filtered.map(place => (
+                <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="group flex-grow basis-[300px] min-w-[280px] max-w-full rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-2xl transition-all duration-300">
+                  <div className="h-52 relative overflow-hidden">
+                    <img src={place.img} alt={place.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    <div className="absolute top-4 left-4 flex gap-1.5 flex-wrap">
+                      {place.tags.slice(0, 2).map(tag => <span key={tag} className="text-[10px] px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">{tag}</span>)}
+                    </div>
+                    <span className="absolute top-4 right-4 text-xs px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md text-white font-bold shadow-sm">{place.budget}</span>
+                    {place.youtube && <span className="absolute bottom-4 right-4 text-xs px-3 py-1.5 rounded-full bg-red-500 text-white font-bold flex items-center gap-1 shadow-md"><Play className="w-3.5 h-3.5" /> Video</span>}
+                  </div>
+                  <div className="p-5">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-vercel-violet transition-colors mb-1 truncate">{place.name}</h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{place.description || 'Explore this amazing destination.'}</p>
+                    <div className="flex items-center justify-between mt-4 border-t border-border pt-3">
+                      <span className="flex items-center gap-1 text-sm font-bold text-foreground"><Star className="w-4 h-4 text-yellow-400 fill-yellow-400" /> {place.rating}</span>
+                      <span className="text-sm text-vercel-violet font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">Details <ChevronRight className="w-4 h-4" /></span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* List View */}
+          {viewMode === 'list' && (
+            <div className="space-y-4">
+              {filtered.map(place => (
+                <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-card border border-border hover:border-vercel-violet/40 hover:shadow-xl transition-all duration-300 group">
+                  <div className="w-full sm:w-40 h-40 sm:h-28 rounded-xl overflow-hidden shrink-0 relative">
+                    <img src={place.img} alt={place.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    {place.youtube && <div className="absolute inset-0 bg-black/20 flex items-center justify-center"><Video className="w-6 h-6 text-white drop-shadow-md" /></div>}
+                  </div>
+                  <div className="flex-1 min-w-0 w-full">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-vercel-violet transition-colors truncate">{place.name}</h3>
+                      <span className="text-[10px] px-2.5 py-1 rounded-full bg-secondary text-foreground font-bold shrink-0">{place.budget}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{place.description || 'Explore this destination.'}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {place.tags.slice(0, 3).map(tag => <span key={tag} className="text-[10px] px-2.5 py-1 rounded-full bg-vercel-violet/10 text-vercel-violet font-bold">{tag}</span>)}
+                      <div className="flex items-center gap-1 text-sm font-bold text-foreground ml-auto"><Star className="w-4 h-4 text-yellow-400 fill-yellow-400" /> {place.rating}</div>
+                    </div>
+                  </div>
+                  <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-secondary group-hover:bg-vercel-violet/10 shrink-0 transition-colors">
+                    <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-vercel-violet transition-colors" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {filtered.length === 0 && (
+            <div className="text-center py-32 bg-card rounded-3xl border border-border border-dashed mt-4">
+              <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                 <MapPin className="w-10 h-10 text-muted-foreground" />
+              </div>
+              <h3 className="text-2xl font-black text-foreground mb-3">No places found</h3>
+              <p className="text-muted-foreground text-lg mb-6">We couldn't find any destinations matching your criteria in {stateInfo.name}.</p>
+              <button onClick={() => { setSearch(''); setActiveCategory('All'); setBudgetFilter('All'); }} className="px-6 py-3 bg-vercel-violet text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
+                Clear Filters
               </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Search + Sort + Filters + Results */}
-      <div className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search in ${stateInfo.name}...`} className="w-full pl-10 pr-4 py-2.5 bg-card border border-border text-foreground placeholder-muted-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet" />
-          </div>
-
-          {/* Budget filter */}
-          <select value={budgetFilter} onChange={e => setBudgetFilter(e.target.value)} className="bg-card border border-border text-foreground rounded-xl px-3 py-2.5 text-sm outline-none">
-            <option value="All">💰 All Budgets</option>
-            {FILTERS.budget.map(b => <option key={b} value={b}>{b}</option>)}
-          </select>
-
-          {/* Sort */}
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="bg-card border border-border text-foreground rounded-xl px-3 py-2.5 text-sm outline-none">
-            {SORT_OPTIONS.filter(s => s.id.startsWith('rating') || s.id.startsWith('name')).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-
-          {/* View toggle */}
-          <div className="flex gap-1 bg-secondary rounded-xl border border-border p-0.5">
-            <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'}`}><Grid3X3 className="w-4 h-4" /></button>
-            <button onClick={() => setViewMode('list')} className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground'}`}><List className="w-4 h-4" /></button>
-          </div>
-
-          <span className="text-sm text-muted-foreground ml-auto">{filtered.length} results</span>
-        </div>
-
-        {/* Grid View */}
-        {viewMode === 'grid' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map(place => (
-              <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="group rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-lg transition-all">
-                <div className="h-48 relative overflow-hidden">
-                  <img src={place.img} alt={place.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                  <div className="absolute top-3 left-3 flex gap-1.5">
-                    {place.tags.slice(0, 2).map(tag => <span key={tag} className="text-[10px] px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white font-semibold">{tag}</span>)}
-                  </div>
-                  <span className="absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white font-bold">{place.budget}</span>
-                  {place.youtube && <span className="absolute bottom-3 right-3 text-xs px-2 py-1 rounded-full bg-red-500/80 text-white font-bold flex items-center gap-1"><Play className="w-3 h-3" /> Video</span>}
-                </div>
-                <div className="p-4">
-                  <h3 className="font-bold text-foreground group-hover:text-vercel-violet transition-colors">{place.name}</h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{place.description || 'Explore this amazing destination.'}</p>
-                  <div className="flex items-center justify-between mt-3">
-                    <span className="flex items-center gap-1 text-sm text-foreground"><Star className="w-4 h-4 text-yellow-400 fill-yellow-400" /> {place.rating}</span>
-                    <span className="text-xs text-vercel-violet font-semibold flex items-center gap-1">Details <ChevronRight className="w-3 h-3" /></span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* List View */}
-        {viewMode === 'list' && (
-          <div className="space-y-3">
-            {filtered.map(place => (
-              <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border hover:border-vercel-violet/40 hover:shadow-md transition-all group">
-                <img src={place.img} alt={place.name} className="w-20 h-16 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-foreground group-hover:text-vercel-violet transition-colors truncate">{place.name}</h3>
-                    {place.youtube && <Video className="w-4 h-4 text-red-500 shrink-0" />}
-                  </div>
-                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{place.description || 'Explore this destination.'}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    {place.tags.slice(0, 3).map(tag => <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-vercel-violet/10 text-vercel-violet font-semibold">{tag}</span>)}
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="flex items-center gap-1 text-sm text-foreground"><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" /> {place.rating}</div>
-                  <span className="text-xs text-muted-foreground">{place.budget}</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-vercel-violet shrink-0" />
-              </Link>
-            ))}
-          </div>
-        )}
+            </div>
+          )}
+        </main>
       </div>
 
       <Footer />
@@ -561,6 +625,7 @@ function ExploreMain() {
   const [sortBy, setSortBy] = useState('places-desc');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [seasonFilter, setSeasonFilter] = useState('All');
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   const filteredStates = useMemo(() => {
     let list = [...STATES_DATA];
@@ -581,85 +646,138 @@ function ExploreMain() {
     <div className="w-full flex-1 flex flex-col">
       {/* Header */}
       <div className="bg-gradient-to-br from-vercel-violet/5 via-background to-neon-cyan/5 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-10">
-          <h1 className="text-4xl font-black text-foreground mb-2">Explore India</h1>
-          <p className="text-muted-foreground mb-6">Discover 28 states, 8 union territories, and thousands of incredible destinations</p>
-
-          {/* Search */}
-          <div className="relative max-w-xl">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search states, cities, places..." className="w-full pl-12 pr-4 py-3.5 bg-card border border-border text-foreground placeholder-muted-foreground rounded-2xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet shadow-sm" />
-          </div>
+        <div className="max-w-7xl mx-auto px-4 py-10 text-center md:text-left">
+          <h1 className="text-4xl md:text-5xl font-black text-foreground mb-3 tracking-tight">Explore India <br className="md:hidden" /><span className="text-vercel-violet">By State & Cities</span></h1>
+          <p className="text-muted-foreground text-lg max-w-2xl">Discover 28 states, 8 union territories, and thousands of incredible destinations curated just for you.</p>
         </div>
       </div>
 
-      {/* Filters Bar */}
-      <div className="sticky top-16 z-30 bg-background/90 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-          {/* Category */}
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+      <div className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full flex flex-col md:flex-row gap-8">
+        
+        {/* Mobile Filter Toggle */}
+        <button 
+          onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)} 
+          className="md:hidden flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-card border border-border shadow-sm font-bold text-foreground active:scale-[0.98] transition-all"
+        >
+          <Filter className="w-5 h-5" /> Filter & Sorting
+        </button>
+
+        {/* Left Sidebar */}
+        <aside className={`w-full md:w-72 shrink-0 transition-all duration-300 ease-in-out ${isMobileFilterOpen ? 'block' : 'hidden md:block'}`}>
+          <div className="sticky top-24 space-y-6">
+            <div className="p-6 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg">
+              <h3 className="font-bold text-xl text-foreground mb-6 flex items-center gap-2 border-b border-border pb-4">
+                <SlidersHorizontal className="w-5 h-5 text-vercel-violet"/> Filters & Sorting
+              </h3>
+              
+              <div className="space-y-5">
+                {/* Search */}
+                <div>
+                  <label className="text-sm font-bold text-foreground mb-2 block">Search</label>
+                  <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="States, places..." className="w-full pl-10 pr-4 py-2.5 bg-background border border-border text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow" />
+                  </div>
+                </div>
+
+                {/* Season */}
+                <div>
+                  <label className="text-sm font-bold text-foreground mb-2 block">Best Season</label>
+                  <select value={seasonFilter} onChange={e => setSeasonFilter(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
+                    <option value="All">🌤️ All Seasons</option>
+                    {FILTERS.season.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+
+                {/* Sort */}
+                <div>
+                   <label className="text-sm font-bold text-foreground mb-2 block">Sort By</label>
+                   <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
+                     {SORT_OPTIONS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+                   </select>
+                </div>
+
+                {/* Clear Filters */}
+                <button 
+                  onClick={() => { setSearch(''); setCategoryFilter('All'); setSeasonFilter('All'); setSortBy('places-desc'); }} 
+                  className="w-full py-3 mt-4 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-xl font-bold transition-colors"
+                >
+                   Clear All Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0">
+          
+          {/* Top category pills */}
+          <div className="flex gap-3 mb-8 overflow-x-auto pb-2 scrollbar-hide">
             {['All', ...FILTERS.category].map(c => (
-              <button key={c} onClick={() => setCategoryFilter(c)} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${categoryFilter === c ? 'bg-vercel-violet text-white' : 'bg-secondary border border-border text-foreground hover:bg-vercel-violet/10'}`}>{c}</button>
+              <button 
+                key={c} 
+                onClick={() => setCategoryFilter(c)} 
+                className={`px-6 py-2.5 rounded-[2rem] text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${categoryFilter === c ? 'bg-vercel-violet text-white border-vercel-violet shadow-md' : 'bg-card border-border text-foreground hover:bg-vercel-violet/10 hover:border-vercel-violet/30'}`}
+              >
+                {c}
+              </button>
             ))}
           </div>
 
-          <div className="h-6 w-px bg-border hidden md:block" />
-
-          {/* Season */}
-          <select value={seasonFilter} onChange={e => setSeasonFilter(e.target.value)} className="bg-card border border-border text-foreground rounded-xl px-3 py-2 text-xs font-semibold outline-none">
-            <option value="All">🌤️ All Seasons</option>
-            {FILTERS.season.map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
-
-          {/* Sort */}
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="bg-card border border-border text-foreground rounded-xl px-3 py-2 text-xs font-semibold outline-none">
-            {SORT_OPTIONS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-
-          <span className="text-xs text-muted-foreground ml-auto">{filteredStates.length} states</span>
-        </div>
-      </div>
-
-      {/* States Grid */}
-      <div className="max-w-7xl mx-auto px-4 py-8 flex-1">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredStates.map(state => (
-            <Link to={`/explore/${state.slug}`} key={state.slug} className="group rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-xl transition-all duration-300">
-              <div className="h-52 relative overflow-hidden">
-                <img src={state.img} alt={state.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                <div className="absolute top-3 left-3">
-                  <span className="text-[10px] px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white font-bold">{state.category}</span>
-                </div>
-                <div className="absolute top-3 right-3">
-                  <span className="text-[10px] px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white font-bold">🌤️ {state.bestSeason}</span>
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <h3 className="text-xl font-black">{state.name}</h3>
-                  <p className="text-xs text-white/70 line-clamp-1 mt-0.5">{state.tagline}</p>
-                </div>
-              </div>
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-muted-foreground flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {state.places} places</span>
-                  <span className="text-xs font-bold text-vercel-violet flex items-center gap-1">Explore <ChevronRight className="w-3 h-3" /></span>
-                </div>
-                <p className="text-xs text-muted-foreground">Famous: {state.famous}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {filteredStates.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-6xl mb-4">🔍</p>
-            <h3 className="text-xl font-bold text-foreground mb-2">No states found</h3>
-            <p className="text-muted-foreground">Try adjusting your filters or search query.</p>
+          <div className="flex items-center justify-between mb-6">
+             <span className="text-sm font-semibold text-muted-foreground bg-secondary px-3 py-1.5 rounded-lg border border-border">Showing {filteredStates.length} amazing states</span>
           </div>
-        )}
+
+          {/* Dynamic Flex/Masonry Grid Layout */}
+          {/* We use flex-wrap with a basis, so items in a non-full row will stretch out (grow) */}
+          <div className="flex flex-wrap gap-5">
+            {filteredStates.map(state => (
+              <Link to={`/explore/${state.slug}`} key={state.slug} className="group flex-grow basis-[300px] min-w-[280px] max-w-full rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-2xl transition-all duration-300">
+                <div className="h-56 relative overflow-hidden">
+                  <img src={state.img} alt={state.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute top-4 left-4">
+                    <span className="text-xs px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">{state.category}</span>
+                  </div>
+                  <div className="absolute top-4 right-4">
+                    <span className="text-xs px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">🌤️ {state.bestSeason}</span>
+                  </div>
+                  <div className="absolute bottom-5 left-5 right-5 text-white">
+                    <h3 className="text-2xl font-black drop-shadow-md">{state.name}</h3>
+                    <p className="text-sm text-white/80 line-clamp-1 mt-1 font-medium">{state.tagline}</p>
+                  </div>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-semibold text-muted-foreground flex items-center gap-2"><MapPin className="w-4 h-4 text-vercel-violet" /> {state.places} popular places</span>
+                    <span className="text-sm font-bold text-vercel-violet flex items-center gap-1 group-hover:translate-x-1 transition-transform">Explore <ChevronRight className="w-4 h-4" /></span>
+                  </div>
+                  <div className="bg-secondary/50 rounded-xl p-3 border border-border/50">
+                     <p className="text-xs text-foreground/80 font-medium">Famous for: <span className="font-bold text-foreground">{state.famous}</span></p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {filteredStates.length === 0 && (
+            <div className="text-center py-32 bg-card rounded-3xl border border-border border-dashed mt-4">
+              <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                 <Search className="w-10 h-10 text-muted-foreground" />
+              </div>
+              <h3 className="text-2xl font-black text-foreground mb-3">No states found</h3>
+              <p className="text-muted-foreground text-lg mb-6">We couldn't find any destinations matching your criteria.</p>
+              <button onClick={() => { setSearch(''); setCategoryFilter('All'); setSeasonFilter('All'); }} className="px-6 py-3 bg-vercel-violet text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
+                Clear Filters
+              </button>
+            </div>
+          )}
+        </main>
       </div>
 
       <Footer />
     </div>
   );
 }
+
