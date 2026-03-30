@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Paperclip, Mic, MicOff, X, Plus, Globe, Download, Share2, RefreshCw, ChevronDown, ChevronUp, MapPin, Clock, IndianRupee, Plane, Hotel, UtensilsCrossed, Lightbulb, Shirt, Star, ExternalLink, Sparkles } from 'lucide-react';
+import { Send, Paperclip, Mic, MicOff, Plus, Globe, Download, Share2, RefreshCw, ChevronDown, ChevronUp, MapPin, Plane, Hotel, UtensilsCrossed, Lightbulb, Shirt, Star, ExternalLink, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /* ──────────────── TYPES ──────────────── */

@@ -1,14 +1,16 @@
 import { useState, useEffect, useMemo } from 'react';
-import { LayoutDashboard, Globe, MapPin, FileText, Users, BarChart3, DollarSign, Search, Plus, X, Pencil, Trash2, Shield, UserCog } from 'lucide-react';
+import { LayoutDashboard, Globe, MapPin, FileText, Users, BarChart3, DollarSign, Search, Plus, X, Pencil, Trash2, Shield, UserCog, Map } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { fetchApi } from '../lib/api';
 
-type Tab = 'dashboard' | 'states' | 'places' | 'blogs' | 'users' | 'analytics' | 'monetization';
+type Tab = 'dashboard' | 'cities' | 'states' | 'places' | 'blogs' | 'users' | 'analytics' | 'monetization';
 
 /* ─── Type Defs ─── */
-interface Blog { _id?: string; title: string; slug: string; excerpt: string; content: string; category: string; author: string; img: string; readTime: string; status: string; seoDescription: string; views: number; }
+interface Blog { _id?: string; title: string; slug: string; excerpt: string; content: string; category: string; author: string; img: string; readTime: string; status: string; seoDescription: string; views: number; tags?: string[]; city?: string | null; }
 interface State { _id?: string; name: string; slug: string; tagline: string; img: string; category: string; places: number; status: string; }
 interface Place { _id?: string; name: string; state: string; slug: string; rating: number; budget: string; tagline: string; images: string[]; hotels: any[]; foods: any[]; transport: any[]; status: string; }
+interface CityPlace { name: string; category: string; description?: string; tags?: string[]; }
+interface City { _id?: string; name: string; description?: string; categories: string[]; places: CityPlace[]; images: string[]; youtubeVideos: string[]; tags: string[]; blogs?: string[]; showOnHomepage?: boolean; status?: string; createdAt?: string; }
 interface User { _id?: string; name: string; email: string; isAdmin: boolean; isPremium: boolean; coins: number; status: string; createdAt: string; }
 interface Stats { users: number; blogs: number; states: number; places: number; publishedBlogs: number; publishedStates: number; publishedPlaces: number; premiumUsers: number; totalCoins: number; }
 
@@ -36,6 +38,7 @@ export default function Admin() {
 
   // Data
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [cities, setCities] = useState<City[]>([]);
   const [states, setStates] = useState<State[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
   const [usersList, setUsersList] = useState<User[]>([]);
@@ -57,6 +60,8 @@ export default function Admin() {
   const [editingState, setEditingState] = useState<State | null>(null);
   const [showPlaceModal, setShowPlaceModal] = useState(false);
   const [editingPlace, setEditingPlace] = useState<Place | null>(null);
+  const [showCityModal, setShowCityModal] = useState(false);
+  const [editingCity, setEditingCity] = useState<City | null>(null);
 
   // Load from API
   useEffect(() => {
@@ -66,14 +71,16 @@ export default function Admin() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [bRes, sRes, pRes, uRes, stRes] = await Promise.all([
+      const [bRes, cRes, sRes, pRes, uRes, stRes] = await Promise.all([
         fetchApi('/admin/blogs'),
+        fetchApi('/admin/cities'),
         fetchApi('/admin/states'),
         fetchApi('/admin/places'),
         fetchApi('/admin/users'),
-        fetchApi('/admin/stats')
+        fetchApi('/admin/stats'),
       ]);
       if (Array.isArray(bRes)) setBlogs(bRes);
+      if (Array.isArray(cRes)) setCities(cRes);
       if (Array.isArray(sRes)) setStates(sRes);
       if (Array.isArray(pRes)) setPlaces(pRes);
       if (Array.isArray(uRes)) setUsersList(uRes);
@@ -173,6 +180,34 @@ export default function Admin() {
     }
   };
 
+  // Cities CRUD
+  const saveCity = async (city: City) => {
+    try {
+      if (city._id) {
+        const res = await fetchApi(`/admin/cities/${city._id}`, { method: 'PUT', body: JSON.stringify(city) });
+        setCities(prev => prev.map(c => c._id === res._id ? res : c));
+      } else {
+        const res = await fetchApi('/admin/cities', { method: 'POST', body: JSON.stringify(city) });
+        setCities(prev => [res, ...prev]);
+      }
+      setShowCityModal(false);
+      setEditingCity(null);
+      fetchData();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  const deleteCity = async (city: City) => {
+    if (confirm(`Delete city "${city.name}"? Blogs will be unlinked.`)) {
+      try {
+        await fetchApi(`/admin/cities/${city._id}`, { method: 'DELETE' });
+        setCities(prev => prev.filter(c => c._id !== city._id));
+        fetchData();
+      } catch (err: any) { alert(err.message); }
+    }
+  };
+
   // Users Management
   const toggleUserRole = async (usr: User) => {
     if (confirm(`Change admin status for "${usr.name}"?`)) {
@@ -195,6 +230,7 @@ export default function Admin() {
 
   const sidebar = [
     { id: 'dashboard' as Tab, icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
+    { id: 'cities' as Tab, icon: <Map className="w-5 h-5" />, label: 'Cities' },
     { id: 'states' as Tab, icon: <Globe className="w-5 h-5" />, label: 'States' },
     { id: 'places' as Tab, icon: <MapPin className="w-5 h-5" />, label: 'Places' },
     { id: 'blogs' as Tab, icon: <FileText className="w-5 h-5" />, label: 'Blogs' },
@@ -342,6 +378,80 @@ export default function Admin() {
           </div>
         )}
 
+        {/* ─── CITIES ─── */}
+        {tab === 'cities' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-bold text-foreground">Cities</h1>
+              <button
+                onClick={() => {
+                  setEditingCity(null);
+                  setShowCityModal(true);
+                }}
+                className="flex items-center gap-2 bg-vercel-violet text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:opacity-90"
+              >
+                <Plus className="w-4 h-4" /> Add City
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {cities.map((city) => (
+                <div key={city._id} className="rounded-xl bg-card border border-border overflow-hidden">
+                  <div className="h-28 overflow-hidden relative bg-secondary/20">
+                    {city.images?.[0] ? (
+                      <img src={city.images[0]} className="w-full h-full object-cover" alt={city.name} />
+                    ) : null}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                    <div className="absolute bottom-2 left-3 text-white">
+                      <h3 className="font-bold">{city.name}</h3>
+                      <p className="text-xs text-white/70">
+                        {(city.places || []).length} places · {(city.categories || []).length} categories
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-full ${
+                          city.status === 'Published' ? 'bg-green-500/10 text-green-500' : 'bg-yellow-500/10 text-yellow-500'
+                        }`}
+                      >
+                        {city.status || 'Draft'}
+                      </span>
+                      {city.showOnHomepage ? (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-vercel-violet/10 text-vercel-violet border border-vercel-violet/30">
+                          Homepage
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => {
+                          setEditingCity(city);
+                          setShowCityModal(true);
+                        }}
+                        className="p-1.5 rounded hover:bg-secondary text-muted-foreground"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => deleteCity(city)}
+                        className="p-1.5 rounded hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {cities.length === 0 ? (
+                <div className="col-span-3 p-6 text-center text-muted-foreground border border-border rounded-xl">No cities found.</div>
+              ) : null}
+            </div>
+          </div>
+        )}
+
         {/* ─── STATES ─── */}
         {tab === 'states' && (
           <div className="space-y-6">
@@ -473,16 +583,19 @@ export default function Admin() {
       </main>
 
       {/* ═══ BLOG MODAL ═══ */}
-      {showBlogModal && <BlogModal blog={editingBlog} onSave={saveBlog} onClose={() => { setShowBlogModal(false); setEditingBlog(null); }} />}
+      {showBlogModal && <BlogModal blog={editingBlog} cities={cities} onSave={saveBlog} onClose={() => { setShowBlogModal(false); setEditingBlog(null); }} />}
       {showStateModal && <StateModal state={editingState} onSave={saveState} onClose={() => { setShowStateModal(false); setEditingState(null); }} />}
       {showPlaceModal && <PlaceModal place={editingPlace} states={states} onSave={savePlace} onClose={() => { setShowPlaceModal(false); setEditingPlace(null); }} />}
+      {showCityModal && <CityModal city={editingCity} onSave={saveCity} onClose={() => { setShowCityModal(false); setEditingCity(null); }} />}
     </div>
   );
 }
 
 /* ═══ Blog Editor Modal ═══ */
-function BlogModal({ blog, onSave, onClose }: { blog: Blog | null; onSave: (b: Blog) => void; onClose: () => void }) {
-  const [form, setForm] = useState<Blog>(blog || { title: '', slug: '', excerpt: '', content: '', category: 'Budget', author: 'TravAI Team', img: '', readTime: '5 min', status: 'Draft', seoDescription: '', views: 0 });
+function BlogModal({ blog, cities, onSave, onClose }: { blog: Blog | null; cities: City[]; onSave: (b: Blog) => void; onClose: () => void }) {
+  const [form, setForm] = useState<Blog>(
+    blog || { title: '', slug: '', excerpt: '', content: '', category: 'Budget', author: 'TravAI Team', img: '', readTime: '5 min', status: 'Draft', seoDescription: '', views: 0, tags: [], city: null }
+  );
   const u = (k: string, v: any) => setForm(f => ({ ...f, [k]: v }));
 
   return (
@@ -499,6 +612,10 @@ function BlogModal({ blog, onSave, onClose }: { blog: Blog | null; onSave: (b: B
           <div><label className="text-sm font-medium text-foreground">Status</label><select value={form.status} onChange={e => u('status', e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none"><option>Draft</option><option>Published</option></select></div>
           <div><label className="text-sm font-medium text-foreground">Read Time</label><input value={form.readTime} onChange={e => u('readTime', e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none" /></div>
         </div>
+        <div><label className="text-sm font-medium text-foreground">City (for city page + homepage)</label><select value={form.city || ''} onChange={e => u('city', e.target.value ? e.target.value : null)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none">
+          <option value="">None</option>
+          {cities.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
+        </select></div>
         <div><label className="text-sm font-medium text-foreground">Excerpt</label><textarea value={form.excerpt} onChange={e => u('excerpt', e.target.value)} rows={2} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none resize-none" placeholder="Short summary..." /></div>
         <div><label className="text-sm font-medium text-foreground">Featured Image URL</label><input value={form.img} onChange={e => u('img', e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none" placeholder="https://..." /></div>
         {form.img && <img src={form.img} className="w-full h-32 object-cover rounded-lg" />}
@@ -600,6 +717,330 @@ function PlaceModal({ place, states, onSave, onClose }: { place: Place | null; s
         <div className="flex justify-end gap-3 pt-4">
           <button onClick={onClose} className="px-4 py-2 rounded-lg border border-border text-foreground text-sm hover:bg-secondary">Cancel</button>
           <button onClick={() => onSave(form)} className="px-6 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90">{place ? 'Save Changes' : 'Add Place'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ City Editor Modal ═══ */
+function CityModal({ city, onSave, onClose }: { city: City | null; onSave: (c: City) => void; onClose: () => void }) {
+  const { token } = useAppStore();
+  const API = 'http://localhost:3001/api';
+
+  const [form, setForm] = useState<City>(
+    city || {
+      name: '',
+      description: '',
+      categories: [],
+      places: [],
+      images: [],
+      youtubeVideos: [],
+      tags: [],
+      showOnHomepage: false,
+      status: 'Draft',
+    }
+  );
+
+  const [categoryInput, setCategoryInput] = useState('');
+  const [tagInput, setTagInput] = useState('');
+  const [youtubeInput, setYoutubeInput] = useState('');
+
+  const [placeName, setPlaceName] = useState('');
+  const [placeCategory, setPlaceCategory] = useState('');
+  const [placeDescription, setPlaceDescription] = useState('');
+
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const u = (k: keyof City, v: any) => setForm((f) => ({ ...f, [k]: v }));
+
+  useEffect(() => {
+    if (!city) return;
+    // Re-sync when editing a different city (the modal is remounted, but keep this safe)
+    setForm(city);
+  }, [city]);
+
+  const addCategory = () => {
+    const c = categoryInput.trim();
+    if (!c) return;
+    setForm((f) => {
+      const set = new Set((f.categories || []).map((x) => String(x).trim()).filter(Boolean));
+      set.add(c);
+      return { ...f, categories: Array.from(set) };
+    });
+    setCategoryInput('');
+  };
+
+  const removeImage = (idx: number) => {
+    u('images', (form.images || []).filter((_, i) => i !== idx));
+  };
+
+  const addTag = () => {
+    const t = tagInput.trim();
+    if (!t) return;
+    u('tags', Array.from(new Set([...(form.tags || []), t])));
+    setTagInput('');
+  };
+
+  const addYoutube = () => {
+    const url = youtubeInput.trim();
+    if (!url) return;
+    u('youtubeVideos', Array.from(new Set([...(form.youtubeVideos || []), url])));
+    setYoutubeInput('');
+  };
+
+  const addPlace = () => {
+    const name = placeName.trim();
+    const cat = placeCategory.trim();
+    if (!name || !cat) return;
+
+    // Ensure category exists in the category list
+    setForm((f) => {
+      const cats = Array.from(new Set([...(f.categories || []), cat]));
+      const places = [...(f.places || []), { name, category: cat, description: placeDescription.trim() }];
+      return { ...f, categories: cats, places };
+    });
+
+    setPlaceName('');
+    setPlaceDescription('');
+  };
+
+  const removePlace = (idx: number) => {
+    u('places', (form.places || []).filter((_, i) => i !== idx));
+  };
+
+  const addImageUrl = () => {
+    const url = imageUrlInput.trim();
+    if (!url) return;
+    u('images', [...(form.images || []), url]);
+    setImageUrlInput('');
+  };
+
+  const uploadImages = async () => {
+    if (!token) {
+      alert('Please log in again.');
+      return;
+    }
+    if (!selectedFiles.length) {
+      alert('Select image files first.');
+      return;
+    }
+
+    try {
+      setUploading(true);
+      const fd = new FormData();
+      for (const f of selectedFiles) fd.append('files', f);
+      const res = await fetch(`${API}/upload/multiple`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || 'Upload failed');
+      const urls = (data.files || []).map((x: any) => x.url).filter(Boolean);
+      u('images', [...(form.images || []), ...urls]);
+      setSelectedFiles([]);
+    } catch (e: any) {
+      alert(e.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-card border border-border rounded-2xl w-full max-w-4xl max-h-[88vh] overflow-y-auto p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-bold text-foreground">{city ? 'Edit City' : 'Add New City'}</h2>
+          <button onClick={onClose}>
+            <X className="w-5 h-5 text-muted-foreground" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-foreground">City Name *</label>
+            <input value={form.name || ''} onChange={(e) => u('name', e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground">Status</label>
+            <select value={form.status || 'Draft'} onChange={(e) => u('status', e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none">
+              <option value="Draft">Draft</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-foreground">Description</label>
+          <textarea value={form.description || ''} onChange={(e) => u('description', e.target.value)} rows={3} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none resize-none" />
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <input type="checkbox" checked={!!form.showOnHomepage} onChange={(e) => u('showOnHomepage', e.target.checked)} />
+            Show on homepage
+          </label>
+        </div>
+
+        {/* Categories */}
+        <div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">CATEGORIES</p>
+          <div className="flex gap-2">
+            <input value={categoryInput} onChange={(e) => setCategoryInput(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm outline-none" placeholder="e.g., accommodation" />
+            <button onClick={addCategory} className="px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90">
+              Add
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-3">
+            {(form.categories || []).map((c) => (
+              <span key={c} className="text-xs px-3 py-1 rounded-full bg-secondary border border-border text-foreground">
+                {c}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Places */}
+        <div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">PLACES (inside categories)</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-sm font-medium text-foreground">Place Name</label>
+              <input value={placeName} onChange={(e) => setPlaceName(e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none" placeholder="e.g., Colaba Causeway" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Category</label>
+              <select value={placeCategory} onChange={(e) => setPlaceCategory(e.target.value)} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none">
+                <option value="">Select category</option>
+                {(form.categories || []).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Add Place</label>
+              <button
+                onClick={addPlace}
+                className="w-full mt-1 px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90 disabled:opacity-40"
+                disabled={!placeName.trim() || !placeCategory.trim()}
+              >
+                + Add
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <label className="text-sm font-medium text-foreground">Description (optional)</label>
+            <textarea value={placeDescription} onChange={(e) => setPlaceDescription(e.target.value)} rows={2} className="w-full mt-1 bg-secondary border border-border text-foreground rounded-lg px-3 py-2 text-sm outline-none resize-none" />
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {(form.places || []).length ? (
+              (form.places || []).map((p, idx) => (
+                <div key={`${p.name}-${idx}`} className="rounded-xl border border-border bg-background p-4 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-bold">{p.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{p.category}</p>
+                    {p.description ? <p className="text-sm text-muted-foreground mt-2">{p.description}</p> : null}
+                  </div>
+                  <button onClick={() => removePlace(idx)} className="text-red-500 text-xs font-bold hover:underline">
+                    Remove
+                  </button>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No places added yet.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Images */}
+        <div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">CITY IMAGES</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-foreground">Upload multiple images</label>
+              <input type="file" accept="image/*" multiple onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))} className="w-full mt-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm outline-none" />
+              <div className="mt-3 flex items-center gap-2 flex-wrap">
+                <button onClick={uploadImages} disabled={uploading} className="px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90 disabled:opacity-40">
+                  {uploading ? 'Uploading...' : 'Upload'}
+                </button>
+                <span className="text-xs text-muted-foreground">Stored as Cloudinary URLs (when configured)</span>
+              </div>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Add image URL</label>
+              <div className="flex gap-2 mt-1">
+                <input value={imageUrlInput} onChange={(e) => setImageUrlInput(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm outline-none" placeholder="https://..." />
+                <button onClick={addImageUrl} className="px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90">
+                  Add
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(form.images || []).map((img, idx) => (
+                  <div key={`${img}-${idx}`} className="relative">
+                    <img src={img} alt={`city image ${idx + 1}`} className="w-20 h-14 object-cover rounded-lg border border-border" loading="lazy" />
+                    <button onClick={() => removeImage(idx)} className="absolute top-1 right-1 bg-black/60 text-white rounded-full px-2 text-[10px]">
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* YouTube */}
+        <div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">YOUTUBE VIDEOS</p>
+          <div className="flex gap-2">
+            <input value={youtubeInput} onChange={(e) => setYoutubeInput(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm outline-none" placeholder="Paste YouTube URL" />
+            <button onClick={addYoutube} className="px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90">
+              Add
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(form.youtubeVideos || []).map((u2, idx) => (
+              <span key={`${u2}-${idx}`} className="text-xs px-3 py-1 rounded-full bg-secondary border border-border text-foreground">
+                {u2}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Tags (AI keywords) */}
+        <div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">AI TAGS</p>
+          <div className="flex gap-2">
+            <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm outline-none" placeholder="e.g., mountains, budget, romantic" />
+            <button onClick={addTag} className="px-4 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90">
+              Add
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(form.tags || []).map((t, idx) => (
+              <span key={`${t}-${idx}`} className="text-xs px-3 py-1 rounded-full bg-secondary border border-border text-foreground">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 pt-2">
+          <button onClick={onClose} className="px-4 py-2 rounded-lg border border-border text-foreground text-sm hover:bg-secondary">
+            Cancel
+          </button>
+          <button
+            onClick={() => onSave(form)}
+            className="px-6 py-2 rounded-lg bg-vercel-violet text-white text-sm font-bold hover:opacity-90"
+          >
+            {city ? 'Save Changes' : 'Add City'}
+          </button>
         </div>
       </div>
     </div>

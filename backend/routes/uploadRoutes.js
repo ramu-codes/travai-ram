@@ -5,6 +5,24 @@ const path = require('path');
 const fs = require('fs');
 const { requireAdmin } = require('../middleware/authMiddleware');
 
+let cloudinary = null;
+try {
+  // Optional dependency: falls back to local /uploads if not configured.
+  // eslint-disable-next-line global-require
+  cloudinary = require('cloudinary').v2;
+  if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+    });
+  } else {
+    cloudinary = null;
+  }
+} catch {
+  cloudinary = null;
+}
+
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadDir)) {
@@ -35,21 +53,61 @@ const upload = multer({
 });
 
 // Upload single file (admin only)
-router.post('/', requireAdmin, upload.single('file'), (req, res) => {
-  if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
-  const url = `/uploads/${req.file.filename}`;
-  res.json({ url, filename: req.file.filename, size: req.file.size });
+router.post('/', requireAdmin, upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+    const localPath = req.file.path;
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const isVideo = ['.mp4', '.webm'].includes(ext) || String(req.file.mimetype || '').startsWith('video/');
+
+    if (cloudinary) {
+      const resourceType = isVideo ? 'video' : 'image';
+      const result = await cloudinary.uploader.upload(localPath, {
+        resource_type: resourceType,
+        folder: process.env.CLOUDINARY_FOLDER || 'travai/cities',
+      });
+      // Cleanup temp local file
+      try { fs.unlinkSync(localPath); } catch { /* ignore */ }
+      return res.json({ url: result.secure_url, filename: req.file.filename, size: req.file.size });
+    }
+
+    const url = `/uploads/${req.file.filename}`;
+    return res.json({ url, filename: req.file.filename, size: req.file.size });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 // Upload multiple files (admin only) — max 10
-router.post('/multiple', requireAdmin, upload.array('files', 10), (req, res) => {
-  if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No files uploaded' });
-  const urls = req.files.map(f => ({
-    url: `/uploads/${f.filename}`,
-    filename: f.filename,
-    size: f.size
-  }));
-  res.json({ files: urls });
+router.post('/multiple', requireAdmin, upload.array('files', 10), async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No files uploaded' });
+
+    if (cloudinary) {
+      const uploaded = [];
+      for (const f of req.files) {
+        const ext = path.extname(f.originalname).toLowerCase();
+        const isVideo = ['.mp4', '.webm'].includes(ext) || String(f.mimetype || '').startsWith('video/');
+        const resourceType = isVideo ? 'video' : 'image';
+        const result = await cloudinary.uploader.upload(f.path, {
+          resource_type: resourceType,
+          folder: process.env.CLOUDINARY_FOLDER || 'travai/cities',
+        });
+        try { fs.unlinkSync(f.path); } catch { /* ignore */ }
+        uploaded.push({ url: result.secure_url, filename: f.filename, size: f.size });
+      }
+      return res.json({ files: uploaded });
+    }
+
+    const urls = req.files.map(f => ({
+      url: `/uploads/${f.filename}`,
+      filename: f.filename,
+      size: f.size,
+    }));
+    return res.json({ files: urls });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 // Delete a file (admin only)

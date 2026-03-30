@@ -15,6 +15,7 @@ import Onboarding from './pages/Onboarding';
 import PlaceDetail from './pages/PlaceDetail';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
+import CityPage from './pages/CityPage';
 
 function App() {
   const theme = useAppStore((state) => state.theme);
@@ -45,6 +46,7 @@ function App() {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/city/:cityId" element={<CityPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

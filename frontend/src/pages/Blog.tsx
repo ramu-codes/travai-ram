@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router';
-import { Clock, Search, SlidersHorizontal, ArrowUpDown, Eye, Heart, Calendar, User, TrendingUp } from 'lucide-react';
+import { Clock, Search, ArrowUpDown, Eye, Calendar, TrendingUp } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import Footer from '../components/layout/Footer';
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { User, Heart, MapPin, Coins, Settings, LogOut, Sparkles, Download, ChevronRight, Crown, Zap, Shield, Clock, Check, Star } from 'lucide-react';
+import { User, Heart, MapPin, Coins, Settings, LogOut, Download, ChevronRight, Crown, Zap, Clock, Check } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import Footer from '../components/layout/Footer';
 
@@ -44,7 +44,7 @@ const TABS = [
 ];
 
 export default function Dashboard() {
-  const { user, token, logout, updateUser, setCoins, theme, toggleTheme, lang, setLang, t } = useAppStore();
+  const { user, token, logout, updateUser, theme, toggleTheme, lang, setLang } = useAppStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState('profile');
   const [saving, setSaving] = useState(false);

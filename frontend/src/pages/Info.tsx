@@ -1,5 +1,5 @@
 import Footer from '../components/layout/Footer';
-import { HelpCircle, Mail, Users, FileText, Shield } from 'lucide-react';
+import { HelpCircle, Mail, Users, Shield } from 'lucide-react';
 
 export default function Info() {
   return (

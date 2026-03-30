@@ -7,6 +7,7 @@ router.get('/', async (req, res) => {
   try {
     const { search, category, sort } = req.query;
     let query = { status: 'Published' };
+    if (req.query.cityId) query.city = req.query.cityId;
     if (search) {
       query.$or = [
         { title: { $regex: search, $options: 'i' } },
@@ -20,7 +21,10 @@ router.get('/', async (req, res) => {
     if (sort === 'popular') sortObj = { views: -1 };
     if (sort === 'title') sortObj = { title: 1 };
 
-    const blogs = await Blog.find(query).sort(sortObj);
+    const limit = req.query.limit ? Math.max(parseInt(req.query.limit, 10) || 0, 0) : null;
+    let q = Blog.find(query).sort(sortObj).populate('city', 'name showOnHomepage images tags');
+    if (limit) q = q.limit(limit);
+    const blogs = await q;
     res.json(blogs);
   } catch (err) {
     res.status(500).json({ message: err.message });

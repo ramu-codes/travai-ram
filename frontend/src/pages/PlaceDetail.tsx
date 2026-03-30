@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Heart, Share2, Star, MapPin, Clock, IndianRupee, Sparkles, ChevronDown, ChevronUp, MessageCircle, Download, Shield, Route, Utensils, Hotel, Bus, ArrowLeft, Check, AlertTriangle, Landmark, Camera } from 'lucide-react';
+import { Heart, Share2, Star, MapPin, Clock, IndianRupee, Sparkles, ChevronDown, ChevronUp, MessageCircle, Download, Shield, Route, Utensils, Hotel, ArrowLeft, Check, AlertTriangle, Landmark, Camera } from 'lucide-react';
 import Footer from '../components/layout/Footer';
 
 /* ──────── Place Data ──────── */

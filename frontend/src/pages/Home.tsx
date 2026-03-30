@@ -229,13 +229,14 @@
 
 
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  Sparkles, SearchIcon, Heart, Share2, MapPin, TrendingUp, Map,
-  ChevronRight, Play, ArrowRight, Star, Sun, MessageCircle, BookOpen, Quote, Video
+  Sparkles, SearchIcon, MapPin, TrendingUp, Map,
+  Play, ArrowRight, Star, Sun, MessageCircle, BookOpen, Quote, Video
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { fetchApi } from '../lib/api';
 import Footer from '../components/layout/Footer';
 
 // --- MOCK DATA ---
@@ -291,6 +292,30 @@ const STATS = [
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const { t } = useAppStore();
+  const [featuredCities, setFeaturedCities] = useState<any[] | null>(null);
+  const [homepageBlogs, setHomepageBlogs] = useState<any[] | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load() {
+      try {
+        const [citiesRes, blogsRes] = await Promise.all([fetchApi('/cities'), fetchApi('/blogs?limit=6')]);
+        if (!mounted) return;
+        setFeaturedCities(Array.isArray(citiesRes) ? citiesRes : []);
+        const list = Array.isArray(blogsRes) ? blogsRes : [];
+        // Admin can control homepage visibility via the city-level `showOnHomepage` flag.
+        setHomepageBlogs(list.filter((b: any) => b?.city?.showOnHomepage));
+      } catch {
+        // keep mocks as fallback
+      } finally {
+        // no-op
+      }
+    }
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="w-full flex-1 flex flex-col">
@@ -533,15 +558,15 @@ export default function Home() {
                 <h3 className="font-bold text-lg flex items-center gap-2"><Map className="w-5 h-5" /> Hot Destinations</h3>
               </div>
               <div className="grid gap-4">
-                {TRENDING_CITIES.map(city => (
-                  <Link to="/explore" key={city.name} className="relative h-24 rounded-xl overflow-hidden group border border-border">
-                    <img src={city.img} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                {(featuredCities && featuredCities.length ? featuredCities : TRENDING_CITIES).map((city: any) => (
+                  <Link to={city._id ? `/city/${city._id}` : '/explore'} key={city._id || city.name} className="relative h-24 rounded-xl overflow-hidden group border border-border">
+                    <img src={city.images?.[0] || city.img} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async" />
                     <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent" />
                     <div className="absolute inset-0 p-4 flex flex-col justify-center">
                       <h4 className="font-bold text-white text-lg">{city.name}</h4>
                       <div className="flex gap-2 mt-1">
-                        <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded">{city.tag}</span>
-                        <span className="text-[10px] bg-vercel-violet/80 text-white px-2 py-0.5 rounded">{city.cost}</span>
+                        <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded">{city.tags?.[0] || city.tag || 'AI Pick'}</span>
+                        <span className="text-[10px] bg-vercel-violet/80 text-white px-2 py-0.5 rounded">{city.categories?.[0] || city.cost || 'Explore'}</span>
                       </div>
                     </div>
                   </Link>
@@ -555,7 +580,7 @@ export default function Home() {
                 <h3 className="font-bold text-lg flex items-center gap-2"><BookOpen className="w-5 h-5" /> Travel Guides</h3>
                 <Link to="/blog" className="text-xs font-semibold text-vercel-violet hover:underline">Read All</Link>
               </div>
-              {LATEST_BLOGS.map(blog => (
+              {((homepageBlogs && homepageBlogs.length ? homepageBlogs : LATEST_BLOGS) as any[]).map(blog => (
                 <Link to="/blog" key={blog.title} className="flex gap-4 group">
                   <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0">
                     <img src={blog.img} className="w-full h-full object-cover group-hover:opacity-80 transition-opacity" />
@@ -569,7 +594,7 @@ export default function Home() {
                         {blog.title}
                       </h4>
                     </div>
-                    <span className="text-xs text-muted-foreground">{blog.time} read</span>
+                    <span className="text-xs text-muted-foreground">{blog.readTime || blog.time || '5 min'} read</span>
                   </div>
                 </Link>
               ))}

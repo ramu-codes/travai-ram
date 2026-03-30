@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { Search, SlidersHorizontal, MapPin, Star, ChevronRight, ArrowLeft, Hotel, UtensilsCrossed, Bus, Compass, ShoppingBag, Gem, Map, ArrowUpDown, ArrowUp, ArrowDown, Grid3X3, List, Heart, Share2, X, Play, Image as ImageIcon, Video, ExternalLink, ChevronLeft, Filter, Clock, IndianRupee, Sparkles } from 'lucide-react';
-import { useAppStore } from '../store/useAppStore';
+import { Search, SlidersHorizontal, MapPin, Star, ChevronRight, ArrowLeft, Hotel, UtensilsCrossed, Compass, ShoppingBag, Gem, Grid3X3, List, Heart, Share2, X, Play, Image as ImageIcon, Video, ChevronLeft, Filter, Clock, IndianRupee, Sparkles } from 'lucide-react';
 import Footer from '../components/layout/Footer';
 
 /* ════════════════════════════════════════════════════════════════════════════ */
@@ -620,7 +619,6 @@ export default function Explore() {
 }
 
 function ExploreMain() {
-  const { t } = useAppStore();
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('places-desc');
   const [categoryFilter, setCategoryFilter] = useState('All');

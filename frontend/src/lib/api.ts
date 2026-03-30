@@ -5,9 +5,11 @@ const BASE_URL = 'http://localhost:3001/api';
 export async function fetchApi(endpoint: string, options: RequestInit = {}) {
   const token = useAppStore.getState().token;
   
-  const headers: HeadersInit = {
+  // `fetch` accepts `HeadersInit`, but we need to set `Authorization` dynamically.
+  // Using a loose type keeps TypeScript happy while remaining runtime-safe.
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers || {}),
+    ...((options.headers as any) || {}),
   };
 
   if (token) {
