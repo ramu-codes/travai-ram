@@ -3,8 +3,8 @@ const mongoose = require('mongoose');
 const BlogSchema = new mongoose.Schema({
   title: { type: String, required: true },
   slug: { type: String, required: true, unique: true },
-  // Link a blog post to a city (used for city page + homepage visibility)
-  city: { type: mongoose.Schema.Types.ObjectId, ref: 'City' },
+  // Link a blog post to a place
+  place: { type: mongoose.Schema.Types.ObjectId, ref: 'Place' },
   excerpt: { type: String },
   content: { type: String },           // Markdown
   category: { type: String, enum: ['Budget', 'Couples', 'Culture', 'Food', 'Adventure', 'Seasonal', 'Spiritual', 'Guides', 'Solo'] },

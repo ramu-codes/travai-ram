@@ -1,678 +1,758 @@
-// import { useState } from 'react';
-// import { Link } from 'react-router';
-// import { Sparkles, SearchIcon, Heart, Share2, MapPin, TrendingUp, Map, ChevronRight, Play, ArrowRight, Star } from 'lucide-react';
-// import { useAppStore } from '../store/useAppStore';
-// import Footer from '../components/layout/Footer';
-
-// const TRENDING = [
-//   { name: 'Goa Beaches', img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600', tag: '🏖️ Relax', cost: '₹20k-35k' },
-//   { name: 'Manali Adventure', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=600', tag: '🏔️ Adventure', cost: '₹15k-25k' },
-//   { name: 'Jaipur Heritage', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=600', tag: '🏰 Culture', cost: '₹18k-30k' },
-//   { name: 'Kerala Backwaters', img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=600', tag: '🌿 Nature', cost: '₹25k-40k' },
-//   { name: 'Varanasi Ghats', img: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=600', tag: '🕉️ Spiritual', cost: '₹10k-20k' },
-//   { name: 'Ladakh Road Trip', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600', tag: '🛣️ Adventure', cost: '₹30k-50k' },
-// ];
-
-// const CATEGORIES = [
-//   { name: 'Beaches', emoji: '🏖️', count: 42 },
-//   { name: 'Mountains', emoji: '🏔️', count: 56 },
-//   { name: 'Historical', emoji: '🏛️', count: 38 },
-//   { name: 'Food Trails', emoji: '🍜', count: 27 },
-//   { name: 'Sunset Points', emoji: '🌅', count: 19 },
-//   { name: 'Wildlife', emoji: '🐅', count: 23 },
-// ];
-
-// const STATES = ['Rajasthan', 'Kerala', 'Himachal Pradesh', 'Goa', 'Tamil Nadu', 'Uttarakhand', 'Maharashtra', 'Karnataka'];
-
-// const AI_RECS = [
-//   { name: 'Himachal Budget Trip', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=600', score: 92, reason: 'Because you love mountains + budget' },
-//   { name: 'Pondicherry Escape', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600', score: 87, reason: 'Trending for couples this season' },
-//   { name: 'Udaipur Heritage', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=600', score: 85, reason: 'Matches your interest in culture' },
-// ];
-
-// const STATS = [
-//   { num: '1,24,000+', label: 'Happy Travellers' },
-//   { num: '523', label: 'Destinations' },
-//   { num: '50,000+', label: 'AI Plans Generated' },
-//   { num: '4.8★', label: 'Average Rating' },
-// ];
-
-// export default function Home() {
-//   const [searchQuery, setSearchQuery] = useState('');
-//   const { t } = useAppStore();
-
-//   return (
-//     <div className="w-full flex-1 flex flex-col">
-
-//       {/* ═══════════ NEW HERO — Gradient + Cards Style ═══════════ */}
-//       <section className="relative w-full overflow-hidden">
-//         {/* Background */}
-//         <div className="absolute inset-0 bg-gradient-to-br from-vercel-violet/5 via-background to-neon-cyan/5" />
-//         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-vercel-violet/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3" />
-//         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-neon-cyan/8 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/3" />
-
-//         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-//           <div className="grid lg:grid-cols-2 gap-12 items-center">
-
-//             {/* Left — Text */}
-//             <div className="space-y-8">
-//               <div className="inline-flex items-center gap-2 bg-vercel-violet/10 border border-vercel-violet/20 text-vercel-violet text-sm font-semibold px-4 py-2 rounded-full">
-//                 <Sparkles className="w-4 h-4" /> Powered by AI Intelligence
-//               </div>
-
-//               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
-//                 {t('home.hero.title')}{' '}
-//                 <span className="bg-gradient-to-r from-vercel-violet to-neon-cyan bg-clip-text text-transparent">{t('home.hero.subtitle')}</span>
-//               </h1>
-
-//               <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">{t('home.hero.desc')}</p>
-
-//               {/* Search Bar */}
-//               <div className="relative group max-w-xl">
-//                 <div className="absolute -inset-0.5 bg-gradient-to-r from-vercel-violet to-neon-cyan rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500" />
-//                 <div className="relative flex items-center bg-card border border-border rounded-2xl p-1.5 shadow-lg">
-//                   <div className="pl-3 pr-2"><Sparkles className="w-5 h-5 text-vercel-violet" /></div>
-//                   <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('nav.search')} className="flex-1 bg-transparent text-foreground text-sm py-3 px-2 outline-none placeholder-muted-foreground" />
-//                   <Link to="/assistant" className="bg-gradient-to-r from-vercel-violet to-vercel-violet text-white font-semibold py-3 px-6 rounded-xl flex items-center gap-2 hover:opacity-90 transition-opacity text-sm">
-//                     <SearchIcon className="w-4 h-4" /><span className="hidden sm:inline">{t('home.hero.cta')}</span>
-//                   </Link>
-//                 </div>
-//               </div>
-
-//               {/* Quick chips */}
-//               <div className="flex flex-wrap gap-2">
-//                 {['Budget under 5000', 'Solo weekend', 'Honeymoon', 'Monsoon escape'].map(c => (
-//                   <button key={c} className="px-4 py-2 rounded-full bg-secondary border border-border text-sm font-medium text-foreground hover:border-vercel-violet/50 hover:bg-vercel-violet/5 transition-all">{c}</button>
-//                 ))}
-//               </div>
-
-//               {/* Stats */}
-//               <div className="flex flex-wrap gap-6 pt-4">
-//                 {STATS.map(s => (
-//                   <div key={s.label}>
-//                     <p className="text-2xl font-bold text-foreground">{s.num}</p>
-//                     <p className="text-xs text-muted-foreground">{s.label}</p>
-//                   </div>
-//                 ))}
-//               </div>
-//             </div>
-
-//             {/* Right — Featured Cards */}
-//             <div className="hidden lg:grid grid-cols-2 gap-4">
-//               {TRENDING.slice(0, 4).map((dest, i) => (
-//                 <Link to="/explore" key={dest.name} className={`group relative overflow-hidden rounded-2xl border border-border hover:border-vercel-violet/40 transition-all shadow-sm hover:shadow-lg ${i === 0 ? 'row-span-2' : ''}`}>
-//                   <div className={`w-full relative overflow-hidden ${i === 0 ? 'h-full min-h-[320px]' : 'h-[152px]'}`}>
-//                     <img src={dest.img} alt={dest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-//                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-//                     <div className="absolute bottom-3 left-3 right-3 text-white">
-//                       <h3 className={`font-bold ${i === 0 ? 'text-xl mb-1' : 'text-sm'}`}>{dest.name}</h3>
-//                       <div className="flex items-center justify-between">
-//                         <span className="text-xs text-white/80">{dest.tag}</span>
-//                         <span className="text-xs font-semibold bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full">{dest.cost}</span>
-//                       </div>
-//                     </div>
-//                   </div>
-//                 </Link>
-//               ))}
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* ═══════════ AI RECOMMENDATIONS ═══════════ */}
-//       <section className="w-full max-w-7xl mx-auto px-4 py-16">
-//         <div className="flex items-center gap-3 mb-8">
-//           <Sparkles className="w-7 h-7 text-vercel-violet" />
-//           <h2 className="text-3xl font-bold text-foreground">{t('home.recommended')}</h2>
-//         </div>
-//         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//           {AI_RECS.map(rec => (
-//             <div key={rec.name} className="group rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/50 hover:shadow-lg transition-all cursor-pointer">
-//               <div className="h-48 relative overflow-hidden">
-//                 <img src={rec.img} alt={rec.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-//                 <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">{rec.score}% Match</div>
-//                 <div className="absolute top-3 left-3 flex gap-2">
-//                   <button className="p-1.5 rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-red-500/80 transition-colors"><Heart className="w-4 h-4" /></button>
-//                   <button className="p-1.5 rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-white/30 transition-colors"><Share2 className="w-4 h-4" /></button>
-//                 </div>
-//               </div>
-//               <div className="p-5">
-//                 <h3 className="text-xl font-bold text-foreground mb-2">{rec.name}</h3>
-//                 <p className="text-sm font-medium text-vercel-violet bg-vercel-violet/10 inline-block px-3 py-1 rounded-md mb-3">{rec.reason}</p>
-//                 <Link to="/assistant" className="block w-full text-center text-sm font-semibold bg-secondary text-foreground hover:bg-vercel-violet hover:text-white transition-colors py-3 rounded-xl border border-border">
-//                   {t('common.aiItinerary')}
-//                 </Link>
-//               </div>
-//             </div>
-//           ))}
-//         </div>
-//       </section>
-
-//       {/* ═══════════ TRENDING NOW ═══════════ */}
-//       <section className="w-full max-w-7xl mx-auto px-4 py-12">
-//         <div className="flex items-center gap-3 mb-8">
-//           <TrendingUp className="w-7 h-7 text-red-500" />
-//           <h2 className="text-3xl font-bold text-foreground">{t('home.trending')}</h2>
-//         </div>
-//         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-//           {TRENDING.map(t => (
-//             <Link key={t.name} to="/explore" className="group rounded-xl overflow-hidden border border-border hover:border-vercel-violet/40 transition-all bg-card">
-//               <div className="h-28 relative overflow-hidden">
-//                 <img src={t.img} alt={t.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-//                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-//                 <span className="absolute bottom-2 left-2 text-white text-xs font-bold">{t.name}</span>
-//               </div>
-//               <div className="p-2 flex items-center justify-between">
-//                 <span className="text-[11px] text-muted-foreground">{t.tag}</span>
-//                 <span className="text-[11px] font-semibold text-foreground">{t.cost}</span>
-//               </div>
-//             </Link>
-//           ))}
-//         </div>
-//       </section>
-
-//       {/* ═══════════ CATEGORIES ═══════════ */}
-//       <section className="w-full max-w-7xl mx-auto px-4 py-12">
-//         <h2 className="text-3xl font-bold text-foreground mb-8">{t('home.categories')}</h2>
-//         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-//           {CATEGORIES.map(cat => (
-//             <Link key={cat.name} to="/explore" className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-border hover:border-vercel-violet/50 hover:shadow-md transition-all group cursor-pointer">
-//               <span className="text-4xl group-hover:scale-110 transition-transform">{cat.emoji}</span>
-//               <span className="font-semibold text-sm text-foreground">{cat.name}</span>
-//               <span className="text-xs text-muted-foreground">{cat.count} {t('common.places')}</span>
-//             </Link>
-//           ))}
-//         </div>
-//       </section>
-
-//       {/* ═══════════ KNOW YOUR STATE ═══════════ */}
-//       <section className="w-full max-w-7xl mx-auto px-4 py-12">
-//         <div className="flex items-center gap-3 mb-8">
-//           <MapPin className="w-7 h-7 text-vercel-violet" />
-//           <h2 className="text-3xl font-bold text-foreground">{t('home.states')}</h2>
-//         </div>
-//         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-//           {STATES.map(state => (
-//             <Link key={state} to="/explore" className="flex items-center justify-between p-4 rounded-xl bg-card border border-border hover:border-vercel-violet/40 hover:bg-secondary/50 transition-all group">
-//               <div className="flex items-center gap-3">
-//                 <div className="w-10 h-10 rounded-lg bg-vercel-violet/10 flex items-center justify-center text-vercel-violet font-bold text-lg">{state[0]}</div>
-//                 <span className="font-medium text-sm text-foreground">{state}</span>
-//               </div>
-//               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-vercel-violet transition-colors" />
-//             </Link>
-//           ))}
-//         </div>
-//       </section>
-
-//       {/* ═══════════ MAP PLANNER ═══════════ */}
-//       <section className="w-full max-w-7xl mx-auto px-4 py-12">
-//         <div className="rounded-2xl bg-gradient-to-br from-vercel-violet/10 to-neon-cyan/5 border border-vercel-violet/20 p-8 md:p-12">
-//           <div className="flex-1 space-y-4">
-//             <div className="flex items-center gap-3">
-//               <Map className="w-7 h-7 text-vercel-violet" />
-//               <h2 className="text-2xl font-bold text-foreground">{t('home.mapPlanner')}</h2>
-//             </div>
-//             <p className="text-muted-foreground">{t('home.hero.desc')}</p>
-//             <div className="flex flex-col sm:flex-row gap-3">
-//               <input placeholder={t('common.from')} className="flex-1 bg-card border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-vercel-violet text-foreground placeholder-muted-foreground" />
-//               <input placeholder={t('common.to')} className="flex-1 bg-card border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-vercel-violet text-foreground placeholder-muted-foreground" />
-//               <button className="bg-gradient-to-r from-vercel-violet to-vercel-violet text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity whitespace-nowrap">{t('common.planRoute')}</button>
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       <Footer />
-//     </div>
-//   );
-// }
-
-
-
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState, useRef, useMemo } from "react";
+import { Link } from "react-router";
 import {
-  Sparkles, SearchIcon, MapPin, TrendingUp, Map,
-  Play, ArrowRight, Star, Sun, MessageCircle, BookOpen, Quote, Video
-} from 'lucide-react';
-import { useAppStore } from '../store/useAppStore';
-import { fetchApi } from '../lib/api';
-import Footer from '../components/layout/Footer';
+  Sparkles,
+  MapPin,
+  TrendingUp,
+  BookOpen,
+  ArrowRight,
+  ArrowUpRight,
+} from "lucide-react";
+import { fetchApi } from "../lib/api";
+import Footer from "../components/layout/Footer";
 
-// --- MOCK DATA ---
-const TRENDING_CITIES = [
-  { name: 'Goa Coastal', img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600', tag: '🏖️ Relax', cost: '₹20k-35k' },
-  { name: 'Manali Heights', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=600', tag: '🏔️ Adventure', cost: '₹15k-25k' },
-  { name: 'Varanasi', img: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=600', tag: '🕉️ Spiritual', cost: '₹10k-20k' },
-];
+// ─── Design tokens ────────────────────────────────────────────────────────────
+// Dark:  #080C18  Surface: #0E1320  Accent: #C9A96E (warm gold)
+// Light: #F7F4EF  Card:    #FFFFFF  Text:   #0E1320
+// Font:  Cormorant Garamond (display) + DM Sans (body)
+// ──────────────────────────────────────────────────────────────────────────────
 
-const TRENDING_STATES = [
-  { name: 'Rajasthan', desc: 'Forts & Desert Safaris', places: 24, img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=600' },
-  { name: 'Kerala', desc: 'Backwaters & Nature', places: 18, img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=600' },
-  { name: 'Himachal', desc: 'Snow peaks & Treks', places: 32, img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600' },
-];
-
-const LATEST_BLOGS = [
-  { title: "Discover Agra's Timeless Charm", category: 'Culture', time: '5 min', img: 'https://images.unsplash.com/photo-1564507592208-028646b9a80e?w=600' },
-  { title: "Stress-Free Vacation Tips", category: 'Guides', time: '7 min', img: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600' },
-  { title: "Best Honeymoon Spots 2026", category: 'Couples', time: '4 min', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600' },
+const DESTINATIONS = [
+  "Kyoto in cherry blossom season",
+  "Santorini at sunset",
+  "Patagonia wilderness",
+  "Amalfi Coast hideaway",
+  "Bali rice terraces",
+  "Icelandic aurora chase",
 ];
 
 const CATEGORIES = [
-  { name: 'Beaches', emoji: '🏖️', count: 42 },
-  { name: 'Mountains', emoji: '🏔️', count: 56 },
-  { name: 'Historical', emoji: '🏛️', count: 38 },
-  { name: 'Food Trails', emoji: '🍜', count: 27 },
-  { name: 'Wildlife', emoji: '🐅', count: 23 },
-  { name: 'Spiritual', emoji: '🕉️', count: 45 },
+  { name: "Beaches", emoji: "🏖️", count: 42 },
+  { name: "Mountains", emoji: "🏔️", count: 56 },
+  { name: "Historical", emoji: "🏛️", count: 38 },
+  { name: "Food Trails", emoji: "🍜", count: 27 },
+  { name: "Wildlife", emoji: "🐅", count: 23 },
+  { name: "Spiritual", emoji: "🕉️", count: 45 },
 ];
 
-const AI_RECS = [
-  { name: 'Himachal Budget Trip', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=600', score: 92, reason: 'Matches your budget preference' },
-  { name: 'Udaipur Heritage', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=600', score: 85, reason: 'Because you love architecture' },
-];
+// ─── Shared style helpers ──────────────────────────────────────────────────────
+const display = (size = "1rem", italic = false, weight = 700) => ({
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+  fontSize: size,
+  fontStyle: italic ? "italic" : "normal",
+  fontWeight: weight,
+  letterSpacing: "-0.01em",
+});
 
-const SEASONAL_RECS = [
-  { name: 'Summer Escapes', desc: 'Beat the heat in Kashmir', temp: '15°C', img: 'https://images.unsplash.com/photo-1566837497312-7c70e3b4a20b?w=600' },
-  { name: 'Monsoon Magic', desc: 'Lush greens of Meghalaya', temp: '22°C', img: 'https://images.unsplash.com/photo-1518314488319-38933b918b95?w=600' },
-];
+const body = (size = "0.9rem", color = "#0E1320") => ({
+  fontFamily: "'DM Sans', sans-serif",
+  fontSize: size,
+  color,
+});
 
-const REVIEWS = [
-  { name: "Aarav K.", role: "Solo Traveler", text: "The AI planned my entire 7-day Ladakh trip perfectly. Saved me hours of research!", rating: 5 },
-  { name: "Priya S.", role: "Couple", text: "Found the most romantic hidden gems in Kerala through the blogs and explore section.", rating: 5 },
-  { name: "Rohan M.", role: "Backpacker", text: "Budget estimations are incredibly accurate. The UI is just gorgeous and easy to use.", rating: 4.5 },
-];
+const label = (color = "#C9A96E") => ({
+  fontFamily: "'DM Sans', sans-serif",
+  fontSize: "0.65rem",
+  fontWeight: 600,
+  letterSpacing: "0.22em",
+  textTransform: "uppercase" as const,
+  color,
+});
 
-const STATS = [
-  { num: '1.2L+', label: 'Happy Travellers' },
-  { num: '523', label: 'Destinations' },
-  { num: '50k+', label: 'AI Plans Generated' },
-];
+const goldLine = {
+  display: "block",
+  width: "2.5rem",
+  height: "1.5px",
+  background: "#C9A96E",
+  marginBottom: "1rem",
+};
 
+// ─── Section wrapper ───────────────────────────────────────────────────────────
+function Section({
+  children,
+  dark = false,
+  className = "",
+  style = {},
+}: {
+  children: React.ReactNode;
+  dark?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <section
+      className={className}
+      style={{
+        background: dark ? "#080C18" : "#F7F4EF",
+        padding: "5rem 0",
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "1280px",
+          margin: "0 auto",
+          padding: "0 2.5rem",
+        }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
+// ─── Section header ────────────────────────────────────────────────────────────
+function SectionHead({
+  tag,
+  title,
+  dark = false,
+  right,
+}: {
+  tag: string;
+  title: string;
+  dark?: boolean;
+  right?: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "space-between",
+        marginBottom: "2.5rem",
+      }}
+    >
+      <div>
+        <span style={label(dark ? "#C9A96E88" : "#C9A96E")}>{tag}</span>
+        <h2
+          style={{
+            ...display("clamp(1.8rem, 3.5vw, 2.6rem)"),
+            color: dark ? "#F7F4EF" : "#0E1320",
+            lineHeight: 1,
+            marginTop: "0.4rem",
+          }}
+        >
+          {title}
+        </h2>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+// ─── TextLink ─────────────────────────────────────────────────────────────────
+function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <Link
+      to={to}
+      style={{
+        ...body("0.72rem", "#C9A96E"),
+        fontWeight: 600,
+        letterSpacing: "0.15em",
+        textTransform: "uppercase",
+        display: "flex",
+        alignItems: "center",
+        gap: "4px",
+        textDecoration: "none",
+        borderBottom: "1px solid #C9A96E44",
+        paddingBottom: "2px",
+      }}
+    >
+      {children}
+      <ArrowUpRight size={12} />
+    </Link>
+  );
+}
+
+// ─── HOME PAGE ─────────────────────────────────────────────────────────────────
 export default function Home() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const { t } = useAppStore();
-  const [featuredCities, setFeaturedCities] = useState<any[] | null>(null);
-  const [homepageBlogs, setHomepageBlogs] = useState<any[] | null>(null);
+  const [places, setPlaces] = useState<any[]>([]);
+  const [blogs, setBlogs] = useState<any[]>([]);
+  const [states, setStates] = useState<any[]>([]);
+  const [trending, setTrending] = useState<any[]>([]);
+  const [currentSeason, setCurrentSeason] = useState("Winter");
+
+  // Typewriter
+  const [query, setQuery] = useState("");
+  const [placeholder, setPlaceholder] = useState("");
+  const [destIndex, setDestIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let mounted = true;
-    async function load() {
+    const loadData = async () => {
       try {
-        const [citiesRes, blogsRes] = await Promise.all([fetchApi('/cities'), fetchApi('/blogs?limit=6')]);
-        if (!mounted) return;
-        setFeaturedCities(Array.isArray(citiesRes) ? citiesRes : []);
-        const list = Array.isArray(blogsRes) ? blogsRes : [];
-        // Admin can control homepage visibility via the city-level `showOnHomepage` flag.
-        setHomepageBlogs(list.filter((b: any) => b?.city?.showOnHomepage));
-      } catch {
-        // keep mocks as fallback
-      } finally {
-        // no-op
+        const month = new Date().getMonth();
+        const season = (month >= 2 && month <= 5) ? 'Summer' : (month >= 6 && month <= 9) ? 'Monsoon' : 'Winter';
+        setCurrentSeason(season);
+
+        const [c, b, s, t] = await Promise.all([
+          fetchApi("/places?showOnHomepage=true"),
+          fetchApi("/blogs?limit=3"),
+          fetchApi("/states"),
+          fetchApi(`/places?season=${season}`),
+        ]);
+        setPlaces(c || []);
+        setBlogs(b || []);
+        setStates(s || []);
+        setTrending(t || []);
+      } catch (err) {
+        console.error("Failed to fetch homepage data", err);
       }
-    }
-    load();
-    return () => {
-      mounted = false;
     };
+    loadData();
   }, []);
 
+  const dynDestinations = useMemo(() => {
+    return places.length > 0 ? places.map(p => p.name) : DESTINATIONS;
+  }, [places]);
+
+  useEffect(() => {
+    const current = dynDestinations[destIndex % dynDestinations.length];
+    const speed = isDeleting ? 38 : 72;
+    const pause = !isDeleting && charIndex === current.length ? 1800 : 0;
+    const t = setTimeout(() => {
+      if (!isDeleting && charIndex < current.length) {
+        setPlaceholder(current.slice(0, charIndex + 1));
+        setCharIndex((c) => c + 1);
+      } else if (!isDeleting && charIndex === current.length) {
+        setIsDeleting(true);
+      } else if (isDeleting && charIndex > 0) {
+        setPlaceholder(current.slice(0, charIndex - 1));
+        setCharIndex((c) => c - 1);
+      } else {
+        setIsDeleting(false);
+        setDestIndex((i) => (i + 1) % dynDestinations.length);
+      }
+    }, pause || speed);
+    return () => clearTimeout(t);
+  }, [charIndex, isDeleting, destIndex, dynDestinations]);
+
+  const STATS = [
+    { value: "180+", label: "Countries" },
+    { value: "2M+", label: "Itineraries" },
+    { value: "4.9★", label: "Rating" },
+  ];
+
+  const BADGES = [
+    "Off-grid escapes",
+    "Luxury resorts",
+    "Adventure treks",
+    "Cultural immersion",
+    "Private villas",
+  ];
+
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::placeholder { color: rgba(255,255,255,0.3) !important; }
+        .place-card:hover .place-img { transform: scale(1.07); }
+        .place-img { transition: transform 0.8s cubic-bezier(.25,.46,.45,.94); }
+        .city-card:hover .city-img { transform: scale(1.08); }
+        .city-img { transition: transform 0.7s ease; }
+        .state-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(14,19,32,0.1); }
+        .state-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .cat-card:hover { background: #C9A96E !important; }
+        .cat-card:hover .cat-name { color: #080C18 !important; }
+        .cat-card { transition: background 0.25s ease; }
+        .blog-card:hover .blog-img { transform: scale(1.05); }
+        .blog-img { transition: transform 0.7s ease; }
+        .blog-card:hover .blog-title { color: #C9A96E; }
+        .blog-title { transition: color 0.2s ease; }
+        .cta-btn:hover { background: #080C18 !important; color: #C9A96E !important; }
+        .cta-btn { transition: background 0.3s ease, color 0.3s ease; }
+      `}</style>
 
-      {/* ═══════════ 1. HERO WITH DYNAMIC COLLAGE ═══════════ */}
-      <section className="relative w-full overflow-hidden min-h-[90vh] flex items-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-vercel-violet/5 via-background to-neon-cyan/5" />
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-vercel-violet/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3" />
+      <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#F7F4EF" }}>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+        {/* ═══════════════════════════════════════════════════════════════
+            1. HERO
+        ═══════════════════════════════════════════════════════════════ */}
+        <section
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "100vh",
+            minHeight: "600px",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            background: "#080C18",
+          }}
+        >
+          {/* Background */}
+          <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+            <img
+              src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=2000&q=90"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center 30%",
+                filter: "saturate(0.55) brightness(0.35)",
+              }}
+              alt=""
+            />
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(8,12,24,0.4) 0%, rgba(8,12,24,0.05) 30%, rgba(8,12,24,0.8) 75%, rgba(8,12,24,0.98) 100%)" }} />
+            <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at center, transparent 40%, rgba(8,12,24,0.6) 100%)" }} />
+            <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 50% 60% at 15% 65%, rgba(201,169,110,0.06) 0%, transparent 55%)" }} />
+          </div>
 
-            {/* Left: Search & Copy */}
-            <div className="space-y-8 z-10">
-              <div className="inline-flex items-center gap-2 bg-vercel-violet/10 border border-vercel-violet/20 text-vercel-violet text-sm font-semibold px-4 py-2 rounded-full animate-fade-in">
-                <Sparkles className="w-4 h-4" /> Meet your new AI Travel Agent
-              </div>
+          {/* Giant lettermark */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 1,
+              overflow: "hidden",
+              paddingTop: "5vw",
+              pointerEvents: "none",
+              userSelect: "none",
+            }}
+          >
+            <span
+              style={{
+                ...display("clamp(90px, 24vw, 380px)", false, 700),
+                color: "rgba(255,255,255,0.045)",
+                textTransform: "uppercase",
+                lineHeight: 1,
+              }}
+            >
+              TRAVAI
+            </span>
+          </div>
 
-              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
-                {t('home.hero.title') || 'Plan Your Dream'}{' '}
-                <span className="bg-gradient-to-r from-vercel-violet to-neon-cyan bg-clip-text text-transparent">
-                  {t('home.hero.subtitle') || 'Trip in Seconds'}
-                </span>
-              </h1>
-
-              <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
-                Tell us where you want to go, and our AI will create a personalized itinerary with budgets, activities, and local insights.
-              </p>
-
-              {/* Search Bar */}
-              <div className="relative group max-w-xl">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-vercel-violet to-neon-cyan rounded-2xl blur opacity-20 group-hover:opacity-50 transition duration-500" />
-                <div className="relative flex items-center bg-card border border-border rounded-2xl p-1.5 shadow-lg">
-                  <div className="pl-3 pr-2"><SearchIcon className="w-5 h-5 text-muted-foreground" /></div>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="E.g., A 5-day budget trip to Goa..."
-                    className="flex-1 bg-transparent text-foreground text-sm py-3 px-2 outline-none placeholder-muted-foreground"
-                  />
-                  <Link to="/assistant" className="bg-vercel-violet text-white font-semibold py-3 px-6 rounded-xl flex items-center gap-2 hover:bg-vercel-violet/90 transition-all text-sm shadow-md">
-                    <Sparkles className="w-4 h-4" /><span className="hidden sm:inline">Generate Plan</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-8 pt-4 border-t border-border/50">
-                {STATS.map(s => (
-                  <div key={s.label}>
-                    <p className="text-2xl font-black text-foreground">{s.num}</p>
-                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{s.label}</p>
-                  </div>
-                ))}
-              </div>
+          {/* Wordmark + Stats */}
+          <div
+            style={{
+              position: "relative",
+              zIndex: 10,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "2rem 3.5rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "baseline", gap: "2px" }}>
+              <span style={{ ...display("1.55rem", true, 700), color: "#fff" }}>Trav</span>
+              <span style={{ ...display("1.55rem", false, 300), color: "rgba(255,255,255,0.45)" }}>AI</span>
             </div>
-
-            {/* Right: Dynamic Visual Collage (Replacing Assistant Preview) */}
-            <div className="hidden lg:block relative z-10 w-full h-[550px]">
-              <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl group border border-border/50 bg-background">
-
-                {/* Main Beach Background */}
-                <img
-                  src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&q=80"
-                  alt="Beach Background"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110 opacity-90"
-                />
-                {/* Gradient Overlay for blending */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-vercel-violet/20 mix-blend-overlay" />
-
-                {/* --- Floating Media Elements (The "Swirl") --- */}
-
-                {/* 1. Top Left - Small Video Representation */}
-                <div className="absolute top-[10%] left-[8%] w-32 h-24 rounded-xl overflow-hidden shadow-xl border-2 border-white/20 -rotate-12 hover:rotate-0 hover:scale-125 transition-all duration-300 z-10 cursor-pointer backdrop-blur-sm">
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10"><Play className="w-6 h-6 text-white/80 fill-white/80" /></div>
-                  <img src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=400" className="w-full h-full object-cover" />
+            <div style={{ display: "flex", gap: "2.5rem" }}>
+              {STATS.map(({ value, label: lbl }) => (
+                <div key={lbl} style={{ textAlign: "center" }}>
+                  <div style={{ ...display("1rem", false, 600), color: "#fff" }}>{value}</div>
+                  <div style={{ ...label("rgba(255,255,255,0.35)"), marginTop: "2px" }}>{lbl}</div>
                 </div>
-
-                {/* 2. Top Right - Square Image */}
-                <div className="absolute top-[5%] right-[15%] w-24 h-24 rounded-2xl overflow-hidden shadow-xl border-2 border-white/30 rotate-6 hover:-rotate-3 hover:scale-110 transition-all duration-300 z-20">
-                  <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?w=400" className="w-full h-full object-cover" />
-                </div>
-
-                {/* 3. Center Left - Portrait Image */}
-                <div className="absolute top-[40%] left-[5%] w-28 h-40 rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 -rotate-6 hover:rotate-3 hover:scale-110 transition-all duration-300 z-30">
-                  <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400" className="w-full h-full object-cover" />
-                </div>
-
-                {/* 4. Center - The Highlight Card (Simulated Video) */}
-                <div className="absolute top-[30%] left-[35%] w-48 h-56 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/40 rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-500 z-40 bg-black/50 backdrop-blur-md">
-                  {/* Fallback to an image with a play button to act as a video thumbnail */}
-                  <img src="https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=600" className="absolute inset-0 w-full h-full object-cover opacity-90" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center animate-pulse">
-                      <Play className="w-5 h-5 text-white fill-white ml-1" />
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center text-white">
-                    <span className="text-xs font-bold bg-black/40 px-2 py-1 rounded-md backdrop-blur-sm">Manali Trails</span>
-                    <Video className="w-4 h-4 text-white/80" />
-                  </div>
-                </div>
-
-                {/* 5. Center Right - Small floating image */}
-                <div className="absolute top-[45%] right-[8%] w-24 h-24 rounded-full overflow-hidden shadow-xl border-4 border-vercel-violet/30 rotate-12 hover:rotate-0 hover:scale-125 transition-all duration-300 z-20">
-                  <img src="https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=400" className="w-full h-full object-cover" />
-                </div>
-
-                {/* 6. Bottom Left - Landscape Image */}
-                <div className="absolute bottom-[10%] left-[20%] w-36 h-24 rounded-xl overflow-hidden shadow-xl border-2 border-white/20 -rotate-3 hover:-rotate-12 hover:scale-110 transition-all duration-300 z-20">
-                  <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=400" className="w-full h-full object-cover" />
-                </div>
-
-                {/* 7. Bottom Right - Portrait Image */}
-                <div className="absolute bottom-[15%] right-[20%] w-32 h-32 rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 rotate-6 hover:rotate-12 hover:scale-110 transition-all duration-300 z-30">
-                  <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=400" className="w-full h-full object-cover" />
-                </div>
-
-                {/* Decorative floating blurred orbs for "swirl" effect */}
-                <div className="absolute top-1/4 right-1/4 w-32 h-32 bg-vercel-violet/30 rounded-full mix-blend-screen blur-3xl animate-pulse" />
-                <div className="absolute bottom-1/4 left-1/4 w-40 h-40 bg-neon-cyan/20 rounded-full mix-blend-screen blur-3xl animate-pulse delay-700" />
-
-              </div>
-
-              {/* Floating Live Badge */}
-              <div className="absolute -bottom-6 -right-6 bg-card border border-border p-4 rounded-xl shadow-xl flex items-center gap-4 z-50">
-                <div className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Trending Live</p>
-                  <p className="text-sm font-bold text-foreground">500+ exploring Goa</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* ═══════════ 2. SIDE-BY-SIDE: SEASONAL & AI RECS ═══════════ */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-16">
-        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Main content */}
+          <div
+            style={{
+              position: "relative",
+              zIndex: 10,
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-end",
+              padding: "0 3.5rem 4rem",
+            }}
+          >
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem", alignItems: "flex-end" }}>
 
-          {/* Left Column: Seasonal */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <Sun className="w-7 h-7 text-yellow-500" />
-              <h2 className="text-2xl font-bold text-foreground">Seasonal Picks</h2>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {SEASONAL_RECS.map(rec => (
-                <div key={rec.name} className="group relative rounded-2xl overflow-hidden border border-border aspect-square">
-                  <img src={rec.img} alt={rec.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <span className="inline-block px-2 py-1 bg-white/20 backdrop-blur-md rounded text-xs text-white mb-2 font-medium">
-                      {rec.temp} • Trending
+              {/* Left */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", maxWidth: "480px" }}>
+                <p style={{ ...label("rgba(255,255,255,0.38)"), fontStyle: "italic" }}>
+                  AI-Powered Travel Intelligence
+                </p>
+                <h1
+                  style={{
+                    ...display("clamp(2.8rem, 6.5vw, 5rem)", true, 700),
+                    color: "#fff",
+                    lineHeight: 0.9,
+                  }}
+                >
+                  Your World,
+                  <br />
+                  <span style={{ fontStyle: "normal", fontWeight: 400, color: "rgba(255,255,255,0.85)" }}>
+                    Reimagined.
+                  </span>
+                </h1>
+                <p style={{ ...body("0.92rem", "rgba(255,255,255,0.42)"), lineHeight: 1.8, maxWidth: "20rem", fontWeight: 300 }}>
+                  Tell us where you want to go — or let AI discover it for you. Every itinerary, curated to your soul.
+                </p>
+
+                {/* Search bar */}
+                <div style={{ position: "relative", maxWidth: "400px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      background: "rgba(255,255,255,0.07)",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      borderRadius: "14px",
+                      backdropFilter: "blur(20px)",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div style={{ padding: "0 12px 0 16px", flexShrink: 0 }}>
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 1L9.5 6.5L15 8L9.5 9.5L8 15L6.5 9.5L1 8L6.5 6.5L8 1Z" fill="rgba(201,169,110,0.7)" />
+                      </svg>
+                    </div>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={placeholder || "Where to next?"}
+                      style={{
+                        flex: 1,
+                        background: "transparent",
+                        border: "none",
+                        outline: "none",
+                        padding: "1rem 0.5rem",
+                        ...display("0.92rem", false, 400),
+                        color: "#fff",
+                      }}
+                    />
+                    <button
+                      style={{
+                        margin: "6px",
+                        padding: "0.65rem 1.2rem",
+                        background: "#C9A96E",
+                        border: "none",
+                        borderRadius: "10px",
+                        cursor: "pointer",
+                        ...body("0.72rem", "#080C18"),
+                        fontWeight: 600,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                        flexShrink: 0,
+                      }}
+                    >
+                      Plan with AI
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    ...label("rgba(255,255,255,0.28)"),
+                  }}
+                >
+                  Explore ↓
+                </button>
+              </div>
+
+              {/* Right */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.5rem" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "8px" }}>
+                  {BADGES.map((b) => (
+                    <span
+                      key={b}
+                      style={{
+                        padding: "6px 16px",
+                        borderRadius: "999px",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        backdropFilter: "blur(10px)",
+                        ...label("rgba(255,255,255,0.35)"),
+                      }}
+                    >
+                      {b}
                     </span>
-                    <h3 className="text-lg font-bold text-white leading-tight mb-1">{rec.name}</h3>
-                    <p className="text-xs text-white/80">{rec.desc}</p>
-                  </div>
+                  ))}
                 </div>
-              ))}
+                <h2
+                  style={{
+                    ...display("clamp(2.2rem, 5vw, 4.2rem)", false, 700),
+                    color: "#fff",
+                    textAlign: "right",
+                    lineHeight: 0.88,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Not Just
+                  <br />
+                  <span style={{ fontStyle: "italic", fontWeight: 400, color: "#C9A96E" }}>A Trip.</span>
+                </h2>
+              </div>
             </div>
           </div>
+        </section>
 
-          {/* Right Column: AI Picks */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <Sparkles className="w-7 h-7 text-vercel-violet" />
-              <h2 className="text-2xl font-bold text-foreground">For You by AI</h2>
-            </div>
-            <div className="flex flex-col gap-4">
-              {AI_RECS.map(rec => (
-                <Link to="/assistant" key={rec.name} className="group flex items-center gap-4 p-3 rounded-2xl bg-card border border-border hover:border-vercel-violet/50 hover:shadow-md transition-all cursor-pointer">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden shrink-0 relative">
-                    <img src={rec.img} alt={rec.name} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-green-500 bg-green-500/10 px-2 py-0.5 rounded-sm">
-                        {rec.score}% Match
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-foreground mb-1 group-hover:text-vercel-violet transition-colors">{rec.name}</h3>
-                    <p className="text-xs text-muted-foreground line-clamp-1">{rec.reason}</p>
-                  </div>
-                  <div className="pr-4 text-muted-foreground group-hover:translate-x-1 transition-transform">
-                    <ArrowRight className="w-5 h-5" />
-                  </div>
-                </Link>
-              ))}
-              <Link to="/assistant" className="w-full p-4 rounded-xl border-2 border-dashed border-border hover:border-vercel-violet/50 text-center text-sm font-semibold text-muted-foreground hover:text-vercel-violet transition-colors">
-                + Generate a new custom itinerary
+        {/* ═══════════════════════════════════════════════════════════════
+            2. AI RECOMMENDATIONS
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section>
+          <SectionHead
+            tag="Curated by AI"
+            title="Top Recommendations"
+            right={<TextLink to="/explore">View all</TextLink>}
+          />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1.25rem" }}>
+            {places.slice(0, 3).map((place) => (
+              <Link
+                key={place._id}
+                to={place.slug ? `/explore/${place.state?.toLowerCase()}/${place.slug}` : "/explore"}
+                className="place-card"
+                style={{
+                  display: "block",
+                  position: "relative",
+                  height: "420px",
+                  borderRadius: "20px",
+                  overflow: "hidden",
+                  textDecoration: "none",
+                  background: "#0E1320",
+                }}
+              >
+                <img
+                  src={place.images?.[0] || place.img}
+                  className="place-img"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                  alt={place.name}
+                />
+                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,12,24,0.9) 0%, rgba(8,12,24,0.1) 55%, transparent 100%)" }} />
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "1.5rem" }}>
+                  <span style={{ ...label("#080C18"), background: "#C9A96E", padding: "4px 10px", borderRadius: "6px", display: "inline-block", marginBottom: "0.5rem" }}>
+                    Top Match
+                  </span>
+                  <h3 style={{ ...display("1.5rem", false, 700), color: "#fff", lineHeight: 1 }}>{place.name}</h3>
+                  <p style={{ ...body("0.8rem", "rgba(255,255,255,0.5)"), marginTop: "4px", fontWeight: 300 }}>
+                    From {place.cost || "₹15,000"}
+                  </p>
+                </div>
               </Link>
-            </div>
+            ))}
           </div>
+        </Section>
 
-        </div>
-      </section>
-
-      {/* ═══════════ 3. TRENDING HUB (3 Columns) ═══════════ */}
-      <section className="w-full bg-secondary/30 py-16 border-y border-border">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground flex items-center justify-center gap-3">
-              <TrendingUp className="w-8 h-8 text-vercel-violet" />
-              The Trending Hub
-            </h2>
-            <p className="text-muted-foreground mt-2">Discover what everyone is exploring, booking, and reading right now.</p>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-8">
-
-            {/* Column 1: Trending States (From Explore Screenshot) */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h3 className="font-bold text-lg flex items-center gap-2"><MapPin className="w-5 h-5" /> Top States</h3>
-                <Link to="/explore" className="text-xs font-semibold text-vercel-violet hover:underline">View All</Link>
-              </div>
-              {TRENDING_STATES.map(state => (
-                <Link to="/explore" key={state.name} className="flex items-center gap-4 group">
-                  <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
-                    <img src={state.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-foreground group-hover:text-vercel-violet transition-colors">{state.name}</h4>
-                    <p className="text-xs text-muted-foreground">{state.desc}</p>
-                    <p className="text-[10px] font-medium text-vercel-violet mt-1">{state.places} popular places</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* Column 2: Trending Cities */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h3 className="font-bold text-lg flex items-center gap-2"><Map className="w-5 h-5" /> Hot Destinations</h3>
-              </div>
-              <div className="grid gap-4">
-                {(featuredCities && featuredCities.length ? featuredCities : TRENDING_CITIES).map((city: any) => (
-                  <Link to={city._id ? `/city/${city._id}` : '/explore'} key={city._id || city.name} className="relative h-24 rounded-xl overflow-hidden group border border-border">
-                    <img src={city.images?.[0] || city.img} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent" />
-                    <div className="absolute inset-0 p-4 flex flex-col justify-center">
-                      <h4 className="font-bold text-white text-lg">{city.name}</h4>
-                      <div className="flex gap-2 mt-1">
-                        <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded">{city.tags?.[0] || city.tag || 'AI Pick'}</span>
-                        <span className="text-[10px] bg-vercel-violet/80 text-white px-2 py-0.5 rounded">{city.categories?.[0] || city.cost || 'Explore'}</span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Column 3: Latest Blogs (From Blog Screenshot) */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h3 className="font-bold text-lg flex items-center gap-2"><BookOpen className="w-5 h-5" /> Travel Guides</h3>
-                <Link to="/blog" className="text-xs font-semibold text-vercel-violet hover:underline">Read All</Link>
-              </div>
-              {((homepageBlogs && homepageBlogs.length ? homepageBlogs : LATEST_BLOGS) as any[]).map(blog => (
-                <Link to="/blog" key={blog.title} className="flex gap-4 group">
-                  <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0">
-                    <img src={blog.img} className="w-full h-full object-cover group-hover:opacity-80 transition-opacity" />
-                  </div>
-                  <div className="py-1 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold text-vercel-violet bg-vercel-violet/10 px-2 py-0.5 rounded-full inline-block mb-1">
-                        {blog.category}
-                      </span>
-                      <h4 className="font-bold text-sm text-foreground leading-tight group-hover:text-vercel-violet transition-colors line-clamp-2">
-                        {blog.title}
-                      </h4>
-                    </div>
-                    <span className="text-xs text-muted-foreground">{blog.readTime || blog.time || '5 min'} read</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ 4. EXPLORE CATEGORIES ═══════════ */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-16">
-        <h2 className="text-2xl font-bold text-foreground mb-8">What's your vibe?</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {CATEGORIES.map(cat => (
-            <Link key={cat.name} to="/explore" className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-border hover:border-vercel-violet/50 hover:-translate-y-1 hover:shadow-lg transition-all group cursor-pointer">
-              <span className="text-4xl group-hover:scale-110 group-hover:rotate-6 transition-transform">{cat.emoji}</span>
-              <span className="font-semibold text-sm text-foreground">{cat.name}</span>
-              <span className="text-xs text-muted-foreground">{cat.count} places</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ═══════════ 5. TESTIMONIALS / REVIEWS ═══════════ */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-8 mb-16">
-        <div className="bg-vercel-violet/5 rounded-3xl p-8 md:p-12 border border-vercel-violet/10">
-          <div className="flex items-center gap-3 mb-8">
-            <MessageCircle className="w-7 h-7 text-vercel-violet" />
-            <h2 className="text-2xl font-bold text-foreground">What Explorers Say</h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {REVIEWS.map((review, idx) => (
-              <div key={idx} className="bg-card p-6 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow">
-                <Quote className="w-8 h-8 text-vercel-violet/20 mb-4" />
-                <p className="text-sm text-foreground mb-6 leading-relaxed">"{review.text}"</p>
-                <div className="flex items-center justify-between border-t border-border pt-4">
-                  <div>
-                    <p className="font-bold text-sm text-foreground">{review.name}</p>
-                    <p className="text-xs text-muted-foreground">{review.role}</p>
-                  </div>
-                  <div className="flex items-center">
-                    <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-                    <span className="text-sm font-bold ml-1">{review.rating}</span>
-                  </div>
+        {/* ═══════════════════════════════════════════════════════════════
+            3. TRENDING CITIES (SEASONAL)
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section style={{ background: "#fff", padding: "5rem 0" }}>
+          <SectionHead
+            tag={`Trending in ${currentSeason}`}
+            title="Seasonal Escapes"
+            right={<TextLink to="/explore">View all</TextLink>}
+          />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
+            {trending.slice(0, 4).map((city) => (
+              <Link
+                key={city._id}
+                to={city.slug ? `/explore/${city.state?.toLowerCase()}/${city.slug}` : "/explore"}
+                className="city-card"
+                style={{
+                  display: "block",
+                  position: "relative",
+                  height: "220px",
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  textDecoration: "none",
+                  background: "#0E1320",
+                }}
+              >
+                <img
+                  src={city.images?.[0] || city.img}
+                  className="city-img"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                  alt={city.name}
+                />
+                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,12,24,0.85) 0%, transparent 55%)" }} />
+                <div style={{ position: "absolute", bottom: "1rem", left: "1rem", right: "1rem" }}>
+                  <p style={{ ...display("1.25rem", false, 700), color: "#fff", lineHeight: 1, marginBottom: "4px" }}>{city.name}</p>
+                  <p style={{ ...label("#C9A96E"), fontSize: "0.55rem" }}>{city.state}</p>
                 </div>
+              </Link>
+            ))}
+            {trending.length === 0 && (
+               <p style={{ ...body("0.9rem", "#888"), gridColumn: "span 4", textAlign: "center" }}>No seasonal escapes found.</p>
+            )}
+          </div>
+        </Section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            4. CHOOSE YOUR VIBE
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section dark>
+          <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
+            <span style={label("rgba(201,169,110,0.6)")}>Discover your style</span>
+            <h2 style={{ ...display("clamp(1.8rem, 3.5vw, 2.6rem)"), color: "#F7F4EF", marginTop: "0.4rem", lineHeight: 1 }}>
+              Choose Your Vibe
+            </h2>
+            <span style={{ display: "block", width: "2.5rem", height: "1.5px", background: "#C9A96E", margin: "1rem auto 0" }} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "0.75rem" }}>
+            {CATEGORIES.map((cat) => (
+              <div
+                key={cat.name}
+                className="cat-card"
+                style={{
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: "16px",
+                  padding: "1.5rem 1rem",
+                  textAlign: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <span style={{ fontSize: "2rem", display: "block", marginBottom: "0.75rem" }}>{cat.emoji}</span>
+                <p className="cat-name" style={{ ...label("#F7F4EF"), fontWeight: 500 }}>{cat.name}</p>
+                <p style={{ ...body("0.72rem", "rgba(255,255,255,0.28)"), marginTop: "4px", fontWeight: 300 }}>
+                  {cat.count} places
+                </p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </Section>
 
-      {/* ═══════════ 6. MAP PLANNER CTA ═══════════ */}
-      <section className="w-full max-w-7xl mx-auto px-4 pb-24">
-        <div className="rounded-3xl bg-gradient-to-br from-vercel-violet to-neon-cyan p-[1px] shadow-2xl overflow-hidden group">
-          <div className="bg-background/95 backdrop-blur-xl rounded-3xl p-8 md:p-12 relative overflow-hidden h-full">
-            {/* Background Map Decoration */}
-            <div className="absolute top-0 right-0 opacity-10 pointer-events-none group-hover:scale-105 transition-transform duration-1000">
-              <Map className="w-[400px] h-[400px] -translate-y-1/4 translate-x-1/4" />
-            </div>
-
-            <div className="relative z-10 max-w-2xl">
-              <h2 className="text-3xl font-extrabold text-foreground mb-4">Ready to ditch the spreadsheets?</h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                Let our AI build a day-by-day itinerary tailored to your vibe, budget, and timeline.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input placeholder="Leaving from..." className="flex-1 bg-card border border-border rounded-xl px-4 py-4 outline-none focus:ring-2 focus:ring-vercel-violet text-foreground placeholder-muted-foreground shadow-inner" />
-                <input placeholder="Going to..." className="flex-1 bg-card border border-border rounded-xl px-4 py-4 outline-none focus:ring-2 focus:ring-vercel-violet text-foreground placeholder-muted-foreground shadow-inner" />
-                <button className="bg-foreground text-background font-bold py-4 px-8 rounded-xl hover:scale-[1.02] transition-transform whitespace-nowrap shadow-lg">
-                  Plan It Now
-                </button>
-              </div>
-            </div>
+        {/* ═══════════════════════════════════════════════════════════════
+            5. EXPLORE STATES
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section>
+          <SectionHead tag="Across India" title="Explore States" />
+          <div
+            className="no-scrollbar"
+            style={{ display: "flex", gap: "1rem", overflowX: "auto", paddingBottom: "0.5rem" }}
+          >
+            {states.map((s) => (
+              <Link
+                key={s._id}
+                to={`/explore/${s.slug}`}
+                className="state-card"
+                style={{
+                  minWidth: "220px",
+                  background: "#fff",
+                  borderRadius: "16px",
+                  padding: "1.5rem",
+                  border: "1px solid #E8E4DD",
+                  textDecoration: "none",
+                  display: "block",
+                }}
+              >
+                <div
+                  style={{
+                    width: "38px",
+                    height: "38px",
+                    borderRadius: "10px",
+                    background: "#C9A96E18",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: "1rem",
+                    ...display("1rem", false, 700),
+                    color: "#C9A96E",
+                  }}
+                >
+                  {s.name.charAt(0)}
+                </div>
+                <h3 style={{ ...display("1.25rem", false, 700), color: "#0E1320", lineHeight: 1 }}>{s.name}</h3>
+                <p style={{ ...label("#C9A96E"), marginTop: "6px" }}>{s.places || 0} Places</p>
+              </Link>
+            ))}
           </div>
-        </div>
-      </section>
+        </Section>
 
-      <Footer />
-    </div>
+        {/* ═══════════════════════════════════════════════════════════════
+            6. TRAVEL STORIES
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section style={{ background: "#fff" }}>
+          <SectionHead
+            tag="From the field"
+            title="Travel Stories"
+            right={<TextLink to="/blog">Read all</TextLink>}
+          />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1.5rem" }}>
+            {blogs.map((b) => (
+              <Link
+                key={b._id}
+                to={`/blog/${b.slug}`}
+                className="blog-card"
+                style={{ display: "block", textDecoration: "none" }}
+              >
+                <div style={{ borderRadius: "16px", overflow: "hidden", aspectRatio: "16/10", marginBottom: "1rem" }}>
+                  <img
+                    src={b.img}
+                    className="blog-img"
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    alt={b.title}
+                  />
+                </div>
+                <p style={{ ...label("#C9A96E"), marginBottom: "6px" }}>Travel Story</p>
+                <h3 className="blog-title" style={{ ...display("1.1rem", false, 700), color: "#0E1320", lineHeight: 1.2 }}>
+                  {b.title}
+                </h3>
+                <p style={{ ...body("0.82rem", "#6B6860"), marginTop: "8px", lineHeight: 1.7, fontWeight: 300 }}>
+                  {b.excerpt}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </Section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            7. FINAL CTA
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section dark style={{ padding: "7rem 0" }}>
+          <div style={{ textAlign: "center", maxWidth: "720px", margin: "0 auto" }}>
+            <span style={label("rgba(201,169,110,0.55)")}>Your next chapter awaits</span>
+            <h2
+              style={{
+                ...display("clamp(3rem, 7vw, 5.5rem)", true, 700),
+                color: "#F7F4EF",
+                lineHeight: 0.92,
+                margin: "0.6rem 0 1.5rem",
+              }}
+            >
+              Start Your <br />
+              <span style={{ fontStyle: "normal", color: "#C9A96E" }}>Next Story.</span>
+            </h2>
+            <p style={{ ...body("0.95rem", "rgba(247,244,239,0.45)"), lineHeight: 1.8, fontWeight: 300, maxWidth: "380px", margin: "0 auto 2.5rem" }}>
+              Ditch the spreadsheet. Let AI build your perfect itinerary in seconds.
+            </p>
+            <Link
+              to="/assistant"
+              className="cta-btn"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "10px",
+                background: "#C9A96E",
+                color: "#080C18",
+                padding: "1rem 2.5rem",
+                borderRadius: "12px",
+                textDecoration: "none",
+                ...body("0.8rem", "#080C18"),
+                fontWeight: 600,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+              }}
+            >
+              Plan with AI
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </Section>
+
+        <Footer />
+      </div>
+    </>
   );
 }

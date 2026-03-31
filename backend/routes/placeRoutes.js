@@ -5,12 +5,13 @@ const Place = require('../models/Place');
 // Get all published places (with filters)
 router.get('/', async (req, res) => {
   try {
-    const { budget, season, category, state, search, status } = req.query;
+    const { budget, season, category, state, search, status, showOnHomepage } = req.query;
     const filter = {};
 
     // Only show published to public
     filter.status = status || 'Published';
 
+    if (showOnHomepage === 'true') filter.showOnHomepage = true;
     if (budget) filter.budgetTier = budget;
     if (season) filter.season = { $in: [season] };
     if (category) filter.categories = { $in: [category] };

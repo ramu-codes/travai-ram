@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const { requireAuth } = require('../middleware/authMiddleware');
-const City = require('../models/City');
+const City = require('../models/Place');
 const AIChatHistory = require('../models/AIChatHistory');
 
 // Placeholder for Gemini AI integration

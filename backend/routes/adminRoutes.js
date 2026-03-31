@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { requireAdmin } = require('../middleware/authMiddleware');
 const Blog = require('../models/Blog');
-const City = require('../models/City');
 const State = require('../models/State');
 const Place = require('../models/Place');
 const User = require('../models/User');
@@ -29,8 +28,8 @@ router.get('/blogs', async (req, res) => {
 router.post('/blogs', async (req, res) => {
   try {
     const blog = await Blog.create(req.body);
-    if (blog.city && blog.status === 'Published') {
-      await City.findByIdAndUpdate(blog.city, { $addToSet: { blogs: blog._id } });
+    if (blog.place && blog.status === 'Published') {
+      await Place.findByIdAndUpdate(blog.place, { $addToSet: { blogs: blog._id } });
     }
     res.status(201).json(blog);
   } catch (err) { res.status(400).json({ message: err.message }); }
@@ -43,12 +42,12 @@ router.put('/blogs/:id', async (req, res) => {
 
     const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
 
-    // Sync city.blogs membership
-    if (prev.city && prev.status === 'Published') {
-      await City.findByIdAndUpdate(prev.city, { $pull: { blogs: blog._id } });
+    // Sync place.blogs membership
+    if (prev.place && prev.status === 'Published') {
+      await Place.findByIdAndUpdate(prev.place, { $pull: { blogs: blog._id } });
     }
-    if (blog.city && blog.status === 'Published') {
-      await City.findByIdAndUpdate(blog.city, { $addToSet: { blogs: blog._id } });
+    if (blog.place && blog.status === 'Published') {
+      await Place.findByIdAndUpdate(blog.place, { $addToSet: { blogs: blog._id } });
     }
     res.json(blog);
   } catch (err) { res.status(400).json({ message: err.message }); }
@@ -57,8 +56,8 @@ router.put('/blogs/:id', async (req, res) => {
 router.delete('/blogs/:id', async (req, res) => {
   try {
     const blog = await Blog.findByIdAndDelete(req.params.id);
-    if (blog?.city) {
-      await City.findByIdAndUpdate(blog.city, { $pull: { blogs: blog._id } });
+    if (blog?.place) {
+      await Place.findByIdAndUpdate(blog.place, { $pull: { blogs: blog._id } });
     }
     res.json({ message: 'Blog deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }

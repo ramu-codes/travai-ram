@@ -1,71 +1,58 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useParams } from 'react-router';
-import { Search, SlidersHorizontal, MapPin, Star, ChevronRight, ArrowLeft, Hotel, UtensilsCrossed, Compass, ShoppingBag, Gem, Grid3X3, List, Heart, Share2, X, Play, Image as ImageIcon, Video, ChevronLeft, Filter, Clock, IndianRupee, Sparkles } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, Star, ChevronRight, ArrowLeft, Hotel, UtensilsCrossed, Compass, ShoppingBag, Gem, Grid3X3, List, Heart, Share2, X, Play, Image as ImageIcon, Video, ChevronLeft, Filter, Clock, IndianRupee, Sparkles, Loader2 } from 'lucide-react';
 import Footer from '../components/layout/Footer';
+import { fetchApi } from '../lib/api';
+import { useAppStore } from '../store/useAppStore';
 
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*                               DATA                                         */
-/* ════════════════════════════════════════════════════════════════════════════ */
+// ─── Design Tokens ──────────────────────────────────────────────────────────
+const GOLD = "#C9A96E";
+const GOLD_DIM = "rgba(201,169,110,0.15)";
+const DARK_BG = "#080C18";
+const DARK_SURFACE = "#0E1320";
+const DARK_BORDER = "rgba(255,255,255,0.08)";
+const LIGHT_BG = "#F7F4EF";
+const LIGHT_BORDER = "#E8E4DD";
 
-const STATES_DATA = [
-  { slug: 'rajasthan', name: 'Rajasthan', tagline: 'Land of Kings — Heritage, Forts & Desert Safaris', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800', places: 24, category: 'Historical', bestSeason: 'Winter', famous: 'Jaipur, Udaipur, Jaisalmer' },
-  { slug: 'kerala', name: 'Kerala', tagline: "God's Own Country — Backwaters, Spice & Serenity", img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=800', places: 18, category: 'Nature', bestSeason: 'Winter', famous: 'Alleppey, Munnar, Kochi' },
-  { slug: 'himachal-pradesh', name: 'Himachal Pradesh', tagline: 'Snow Peaks, Temples & Mountain Trails', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=800', places: 21, category: 'Mountains', bestSeason: 'Summer', famous: 'Manali, Shimla, Dharamsala' },
-  { slug: 'goa', name: 'Goa', tagline: 'Beaches, Nightlife & Portuguese Charm', img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800', places: 15, category: 'Beaches', bestSeason: 'Winter', famous: 'Baga, Calangute, Panjim' },
-  { slug: 'tamil-nadu', name: 'Tamil Nadu', tagline: 'Ancient Temples, Dance & Dosa', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800', places: 20, category: 'Historical', bestSeason: 'Any', famous: 'Chennai, Madurai, Ooty' },
-  { slug: 'uttarakhand', name: 'Uttarakhand', tagline: 'Dev Bhoomi — Yoga, Rivers & Himalayan Peace', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', places: 16, category: 'Spiritual', bestSeason: 'Summer', famous: 'Rishikesh, Nainital, Mussoorie' },
-  { slug: 'maharashtra', name: 'Maharashtra', tagline: 'Mumbai, Pune, Forts & Coastal Konkan', img: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800', places: 22, category: 'Historical', bestSeason: 'Winter', famous: 'Mumbai, Pune, Lonavala' },
-  { slug: 'karnataka', name: 'Karnataka', tagline: 'Bengaluru, Coorg, Hampi & Western Ghats', img: 'https://images.unsplash.com/photo-1600100397608-df4f7238d163?w=800', places: 19, category: 'Nature', bestSeason: 'Any', famous: 'Bengaluru, Coorg, Hampi' },
-];
+const display = (size: string = "1rem", italic: boolean = false, weight: number = 700) => ({
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+  fontSize: size,
+  fontStyle: italic ? "italic" : "normal",
+  fontWeight: weight,
+  letterSpacing: "-0.01em",
+} as React.CSSProperties);
 
-interface PlaceData {
-  name: string; slug: string; img: string; rating: number; budget: string;
-  category: string; tags: string[]; description?: string;
-  youtube?: string; gallery?: string[];
-  hotels?: { name: string; price: string; rating: number; tier: string }[];
-  foods?: { name: string; price: string; veg: boolean; famous: string }[];
-  transport?: { type: string; from: string; cost: string; time: string }[];
-  bestTime?: string; safetyRating?: string; avgCost?: string;
-  culture?: string[]; tips?: string[];
+const body = (size: string = "0.875rem", color: string = "#0E1320") => ({
+  fontFamily: "'DM Sans', sans-serif",
+  fontSize: size,
+  color,
+} as React.CSSProperties);
+
+const label = (color: string = GOLD) => ({
+  fontFamily: "'DM Sans', sans-serif",
+  fontSize: "0.65rem",
+  fontWeight: 600,
+  letterSpacing: "0.22em",
+  textTransform: "uppercase" as const,
+  color,
+} as React.CSSProperties);
+
+interface StateData {
+  _id?: string; name: string; slug: string; tagline: string; img: string; category: string; places: number; bestSeason?: string; famous?: string; status?: string;
 }
 
-const STATE_PLACES: Record<string, PlaceData[]> = {
-  'goa': [
-    { name: 'Baga Beach', slug: 'baga-beach', img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800', rating: 4.5, budget: 'Budget', category: 'Place', tags: ['Beach', 'Nightlife'], description: 'One of the most popular beaches in North Goa, known for vibrant nightlife, water sports, and beach shacks serving delicious seafood.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800', 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800', 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=800'], hotels: [{ name: 'GoStops Goa', price: '₹800/night', rating: 4.3, tier: 'Budget' }, { name: 'Baga Hideout', price: '₹2,500/night', rating: 4.5, tier: 'Mid-range' }, { name: 'Taj Holiday Village', price: '₹12,000/night', rating: 4.8, tier: 'Luxury' }], foods: [{ name: 'Fish Curry Rice', price: '₹250', veg: false, famous: 'Must-try Goan staple' }, { name: 'Bebinca', price: '₹150', veg: true, famous: 'Traditional Goan dessert' }, { name: 'Prawn Balchão', price: '₹350', veg: false, famous: 'Spicy prawn delicacy' }], transport: [{ type: 'Flight', from: 'Delhi', cost: '₹3,500', time: '2h 30m' }, { type: 'Train', from: 'Mumbai', cost: '₹800', time: '12h' }, { type: 'Local', from: 'Panjim', cost: '₹50', time: '30 min' }], bestTime: 'October to March', safetyRating: 'Very Safe', avgCost: '₹2,000–5,000/day', culture: ['Portuguese heritage', 'Catholic festivals', 'Carnival celebrations', 'Feni local drink'], tips: ['Visit during weekdays for fewer crowds', 'Bargain with water sports vendors', 'Try Saturday Night Market at Arpora', 'Rent a scooter for ₹300/day'] },
-    { name: 'Fort Aguada', slug: 'fort-aguada', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800', rating: 4.3, budget: 'Budget', category: 'Place', tags: ['Heritage', 'Photography'], description: 'A well-preserved 17th-century Portuguese fort with panoramic views of the Arabian Sea and a historic lighthouse.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800', 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800'], bestTime: 'October to March', safetyRating: 'Safe', avgCost: '₹500–1,500/day' },
-    { name: 'Dudhsagar Waterfalls', slug: 'dudhsagar', img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=800', rating: 4.7, budget: 'Medium', category: 'Activity', tags: ['Adventure', 'Nature'], description: 'A four-tiered waterfall located on the Mandovi River, one of India\'s tallest at 310 meters.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=800'], bestTime: 'November to February', safetyRating: 'Moderate', avgCost: '₹1,500–3,000/trip' },
-    { name: 'Taj Fort Aguada Resort', slug: 'taj-resort', img: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800', rating: 4.8, budget: 'Luxury', category: 'Accommodation', tags: ['5-Star', 'Pool', 'Spa'], description: 'A luxury beachfront property built inside a 16th-century Portuguese fortress.', bestTime: 'Year-round', safetyRating: 'Very Safe', avgCost: '₹12,000–25,000/night' },
-    { name: 'Curlies Beach Shack', slug: 'curlies', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800', rating: 4.2, budget: 'Budget', category: 'Food', tags: ['Seafood', 'Vibe', 'Live Music'], description: 'Famous beach shack in Anjuna known for live music, psychedelic vibes and great food.' },
-    { name: 'Panjim Market', slug: 'panjim-market', img: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800', rating: 4.0, budget: 'Budget', category: 'Shop', tags: ['Spices', 'Souvenirs'], description: 'The main market in Goa\'s capital — perfect for cashew nuts, spices, and local souvenirs.' },
-  ],
-  'rajasthan': [
-    { name: 'Hawa Mahal', slug: 'hawa-mahal', img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800', rating: 4.6, budget: 'Budget', category: 'Place', tags: ['Heritage', 'Photography'], description: 'Iconic five-storey palace built in 1799, designed like a honeycomb with 953 small windows for royal women to observe street life.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800', 'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800'], hotels: [{ name: 'Zostel Jaipur', price: '₹600/night', rating: 4.2, tier: 'Budget' }, { name: 'Rambagh Palace', price: '₹35,000/night', rating: 4.9, tier: 'Luxury' }], foods: [{ name: 'Dal Baati Churma', price: '₹200', veg: true, famous: 'Rajasthani signature dish' }, { name: 'Laal Maas', price: '₹400', veg: false, famous: 'Spicy mutton curry' }], transport: [{ type: 'Flight', from: 'Delhi', cost: '₹2,500', time: '1h' }, { type: 'Train', from: 'Delhi', cost: '₹500', time: '5h' }], bestTime: 'October to March', safetyRating: 'Safe', avgCost: '₹1,500–4,000/day', culture: ['Rajput heritage', 'Colorful turbans', 'Folk music', 'Puppet shows'], tips: ['Visit early morning for best photos', 'Entry fee is just ₹50', 'Combine with City Palace tour', 'Hire a guide for ₹200'] },
-    { name: 'Amber Fort', slug: 'amber-fort', img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800', rating: 4.7, budget: 'Budget', category: 'Place', tags: ['Fort', 'History'], description: 'Magnificent fort-palace complex blending Hindu and Mughal architecture, located on a hilltop overlooking Maota Lake.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800'], bestTime: 'October to March', safetyRating: 'Safe', avgCost: '₹1,000–2,500/day' },
-    { name: 'Sam Sand Dunes', slug: 'sam-dunes', img: 'https://images.unsplash.com/photo-1509023464722-18d996393ca8?w=800', rating: 4.5, budget: 'Medium', category: 'Activity', tags: ['Desert', 'Camel Ride', 'Camping'], description: 'Experience the Thar Desert with camel rides, desert camping, and stunning sunsets at these golden dunes near Jaisalmer.' },
-    { name: 'Rambagh Palace', slug: 'rambagh', img: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800', rating: 4.9, budget: 'Luxury', category: 'Accommodation', tags: ['Palace', 'Heritage', 'Royal'], description: 'Former residence of the Maharaja of Jaipur, now a taj luxury hotel with royal gardens and opulent suites.' },
-  ],
-  'kerala': [
-    { name: 'Alleppey Backwaters', slug: 'alleppey', img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=800', rating: 4.8, budget: 'Medium', category: 'Place', tags: ['Backwaters', 'Houseboat', 'Nature'], description: 'Known as "Venice of the East", cruise through Kerala\'s enchanting backwater network on a traditional houseboat.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1602216056096-3b40cc0f9942?w=800'], bestTime: 'September to March', safetyRating: 'Very Safe', avgCost: '₹5,000–15,000/day' },
-    { name: 'Munnar Tea Gardens', slug: 'munnar', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', rating: 4.7, budget: 'Medium', category: 'Place', tags: ['Hill Station', 'Tea', 'Nature'], description: 'Rolling tea plantations covering misty hills — India\'s most scenic hill station with cooler climate year-round.' },
-  ],
-  'himachal-pradesh': [
-    { name: 'Rohtang Pass', slug: 'rohtang-pass', img: 'https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=800', rating: 4.6, budget: 'Medium', category: 'Place', tags: ['Snow', 'Adventure', 'Scenic'], description: 'High mountain pass on the eastern Pir Panjal Range at 3,978 metres, gateway to Lahaul and Spiti valleys.', youtube: 'https://www.youtube.com/embed/dQw4w9WgXcQ', gallery: ['https://images.unsplash.com/photo-1626014903698-c9233f2694ce?w=800'], bestTime: 'June to October', safetyRating: 'Moderate', avgCost: '₹2,500–5,000/trip' },
-    { name: 'Mall Road Shimla', slug: 'mall-road-shimla', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', rating: 4.3, budget: 'Budget', category: 'Place', tags: ['Colonial', 'Shopping', 'Walking'], description: 'The main promenade of Shimla, lined with shops, restaurants, and British colonial architecture.' },
-  ],
-};
-
-const defaultPlaces: PlaceData[] = [
-  { name: 'Top Attraction', slug: 'top-attraction', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', rating: 4.5, budget: 'Medium', category: 'Place', tags: ['Popular', 'Must-Visit'], description: 'A must-visit attraction in this state.' },
-];
+interface PlaceData {
+  _id?: string; name: string; slug: string; img: string; rating: number; budget: string; category: string; tags: string[]; description?: string; youtube?: string; youtubeVideos?: string[]; gallery?: string[]; images?: string[]; hotels?: { name: string; price: string; rating: number; tier: string }[]; foods?: { name: string; price: string; veg: boolean; famous: string }[]; transport?: { type: string; from: string; cost: string; time: string }[]; bestTime?: string; safetyRating?: string; avgCost?: string; culture?: string[]; tips?: string[]; state?: string;
+}
 
 const PLACE_CATEGORIES = [
-  { id: 'All', label: 'All', icon: <Compass className="w-4 h-4" /> },
-  { id: 'Place', label: 'Places', icon: <MapPin className="w-4 h-4" /> },
-  { id: 'Accommodation', label: 'Stay', icon: <Hotel className="w-4 h-4" /> },
-  { id: 'Activity', label: 'Activities', icon: <Compass className="w-4 h-4" /> },
-  { id: 'Food', label: 'Food', icon: <UtensilsCrossed className="w-4 h-4" /> },
-  { id: 'Shop', label: 'Shopping', icon: <ShoppingBag className="w-4 h-4" /> },
-  { id: 'Hidden Gem', label: 'Hidden Gems', icon: <Gem className="w-4 h-4" /> },
+  { id: 'All', label: 'All', icon: <Compass size={14} /> },
+  { id: 'Place', label: 'Places', icon: <MapPin size={14} /> },
+  { id: 'Accommodation', label: 'Stay', icon: <Hotel size={14} /> },
+  { id: 'Activity', label: 'Activities', icon: <Compass size={14} /> },
+  { id: 'Food', label: 'Food', icon: <UtensilsCrossed size={14} /> },
+  { id: 'Shop', label: 'Shopping', icon: <ShoppingBag size={14} /> },
+  { id: 'Hidden Gem', label: 'Hidden Gems', icon: <Gem size={14} /> },
 ];
 
 const FILTERS = {
@@ -83,699 +70,509 @@ const SORT_OPTIONS = [
   { id: 'places-asc', label: '📍 Fewest Places' },
 ];
 
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*                           CITY / PLACE DETAIL                              */
-/* ════════════════════════════════════════════════════════════════════════════ */
+function StyleOverrides() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+      * { box-sizing: border-box; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      .hover-card:hover { transform: translateY(-4px); border-color: ${GOLD} !important; }
+      .hover-img { transition: transform 0.7s ease; }
+      .hover-card:hover .hover-img { transform: scale(1.08); }
+      .hover-text { transition: color 0.2s ease; }
+      .hover-card:hover .hover-text { color: ${GOLD} !important; }
+      .btn-hover:hover { opacity: 0.9; }
+    `}</style>
+  );
+}
 
 function PlaceDetail({ stateSlug, placeSlug }: { stateSlug: string; placeSlug: string }) {
+  const { theme } = useAppStore(); const dark = theme === 'dark';
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
   const [showFullGallery, setShowFullGallery] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState<'overview' | 'hotels' | 'food' | 'transport' | 'tips'>('overview');
+  const [loading, setLoading] = useState(true);
+  const [stateInfo, setStateInfo] = useState<StateData | null>(null);
+  const [place, setPlace] = useState<PlaceData | null>(null);
+  const [places, setPlaces] = useState<PlaceData[]>([]);
 
-  const stateInfo = STATES_DATA.find(s => s.slug === stateSlug);
-  const places = STATE_PLACES[stateSlug] || defaultPlaces;
-  const place = places.find(p => p.slug === placeSlug);
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchApi(`/states/${stateSlug}`);
+        if (!mounted) return;
+        setStateInfo(data.state);
+        setPlaces(data.places || []);
+        setPlace((data.places || []).find((p: PlaceData) => p.slug === placeSlug) || null);
+      } catch (err) { console.error(err); } finally { if (mounted) setLoading(false); }
+    };
+    loadData();
+    return () => { mounted = false; }
+  }, [stateSlug, placeSlug]);
 
-  if (!place || !stateInfo) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-12">
-        <div className="text-center space-y-4">
-          <p className="text-6xl">🔍</p>
-          <h2 className="text-2xl font-bold text-foreground">Place not found</h2>
-          <Link to={`/explore/${stateSlug}`} className="text-vercel-violet hover:underline">← Back to {stateInfo?.name || 'explore'}</Link>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: dark ? DARK_BG : LIGHT_BG }}><Loader2 size={40} color={GOLD} className="animate-spin" /></div>;
+  if (!place || !stateInfo) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: dark ? DARK_BG : LIGHT_BG }}><h2 style={{ ...display('2rem', false, 700), color: dark ? '#fff' : '#0E1320' }}>Place not found</h2></div>;
 
-  const gallery = place.gallery || [place.img];
+  const gallery = place.gallery?.length ? place.gallery : place.images?.length ? place.images : [place.img];
+  const TABS = ['overview', 'hotels', 'food', 'transport', 'tips'] as const;
 
   return (
-    <div className="w-full flex-1 flex flex-col bg-background">
-      {/* ── Hero with Image Gallery ── */}
-      <section className="relative w-full h-[60vh] md:h-[70vh]">
-        <img src={gallery[activeGalleryIdx]} alt={place.name} className="w-full h-full object-cover transition-all duration-700 ease-in-out" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-black/30" />
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: dark ? DARK_BG : LIGHT_BG, transition: 'background 0.3s ease' }}>
+      <StyleOverrides />
 
-        {/* Nav & Breadcrumbs */}
-        <div className="absolute top-6 left-6 z-10">
-          <Link to={`/explore/${stateSlug}`} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white text-sm font-bold hover:bg-black/50 transition-colors shadow-lg">
-            <ArrowLeft className="w-4 h-4" /> Back to {stateInfo.name}
-          </Link>
-        </div>
+      {/* Hero */}
+      <section style={{ position: 'relative', width: '100%', height: '70vh' }}>
+        <img src={gallery[activeGalleryIdx]} alt={place.name} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'all 0.7s ease-in-out' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,12,24,0.95), rgba(8,12,24,0.4), rgba(8,12,24,0.1))' }} />
 
-        {/* Gallery Controls */}
+        <Link to={`/explore/${stateSlug}`} style={{ position: 'absolute', top: '24px', left: '24px', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '999px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', textDecoration: 'none', ...body('0.85rem', '#fff'), fontWeight: 600, zIndex: 10 }}>
+          <ArrowLeft size={16} /> Back to {stateInfo.name}
+        </Link>
+
         {gallery.length > 1 && (
-          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 flex items-center gap-3 z-10 bg-black/40 px-4 py-2 rounded-full backdrop-blur-md">
+          <div style={{ position: 'absolute', bottom: '130px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '12px', zIndex: 10 }}>
             {gallery.map((_, i) => (
-              <button key={i} onClick={() => setActiveGalleryIdx(i)} className={`w-2 h-2 rounded-full transition-all ${i === activeGalleryIdx ? 'w-6 bg-white' : 'bg-white/50 hover:bg-white/80'}`} />
+              <button key={i} onClick={() => setActiveGalleryIdx(i)} style={{ width: i === activeGalleryIdx ? '24px' : '8px', height: '8px', borderRadius: '4px', background: i === activeGalleryIdx ? GOLD : 'rgba(255,255,255,0.5)', border: 'none', cursor: 'pointer', transition: 'all 0.3s' }} />
             ))}
           </div>
         )}
 
-        {/* Gallery arrows */}
-        {gallery.length > 1 && (
-          <>
-            <button onClick={() => setActiveGalleryIdx(i => (i - 1 + gallery.length) % gallery.length)} className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-vercel-violet transition-colors z-10">
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-            <button onClick={() => setActiveGalleryIdx(i => (i + 1) % gallery.length)} className="absolute right-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-vercel-violet transition-colors z-10">
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          </>
-        )}
-
-        {/* View all button */}
-        {gallery.length > 1 && (
-          <button onClick={() => setShowFullGallery(true)} className="absolute top-6 right-6 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-md border border-white/10 text-white text-sm font-bold hover:bg-black/50 transition-colors z-10 shadow-lg">
-            <ImageIcon className="w-4 h-4" /> View Gallery ({gallery.length})
-          </button>
-        )}
-
-        {/* Title overlay */}
-        <div className="absolute bottom-0 left-0 right-0 px-6 pb-12">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                {place.tags.map(tag => <span key={tag} className="text-[11px] px-3 py-1.5 rounded-lg bg-vercel-violet border border-vercel-violet/50 text-white font-black uppercase tracking-wider shadow-sm">{tag}</span>)}
+        {/* Title Overlay */}
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '3rem 2.5rem' }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2rem' }}>
+            <div>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap' }}>
+                {place.tags.map(tag => <span key={tag} style={{ ...label('#080C18'), background: GOLD, padding: '6px 14px', borderRadius: '8px' }}>{tag}</span>)}
               </div>
-              <h1 className="text-4xl md:text-7xl font-black text-white drop-shadow-2xl tracking-tight leading-tight">{place.name}</h1>
-              <p className="text-white/90 text-lg flex items-center gap-2 mt-2 font-medium drop-shadow-md"><MapPin className="w-5 h-5 text-vercel-violet" /> {stateInfo.name}, India</p>
+              <h1 style={{ ...display("clamp(3rem, 6vw, 5.5rem)", false, 700), color: '#fff', lineHeight: 1, textShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>{place.name}</h1>
+              <p style={{ ...body('1.1rem', 'rgba(255,255,255,0.9)'), display: 'flex', alignItems: 'center', gap: '8px', marginTop: '1rem' }}><MapPin size={18} color={GOLD} /> {stateInfo.name}, India</p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <div className="flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-2xl text-white shadow-xl">
-                <Star className="w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow-sm" />
-                <span className="font-bold text-lg">{place.rating}</span>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', padding: '12px 20px', borderRadius: '16px', color: '#fff', ...body('1rem', '#fff'), fontWeight: 700 }}>
+                <Star size={18} color={GOLD} fill={GOLD} /> {place.rating}
               </div>
-              <div className="bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-2xl text-white shadow-xl flex items-center gap-2 font-bold">
-                <IndianRupee className="w-5 h-5 text-green-400" /> {place.budget}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', padding: '12px 20px', borderRadius: '16px', color: '#fff', ...body('1rem', '#fff'), fontWeight: 700 }}>
+                <IndianRupee size={18} color="#4ade80" /> {place.budget}
               </div>
-              <button className="p-3.5 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 text-white hover:bg-red-500 hover:border-red-500 transition-all shadow-xl group"><Heart className="w-5 h-5 group-hover:fill-white" /></button>
-              <button className="p-3.5 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 text-white hover:bg-vercel-violet hover:border-vercel-violet transition-all shadow-xl"><Share2 className="w-5 h-5" /></button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Full Gallery Modal ── */}
-      {showFullGallery && (
-        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-12 transition-opacity" onClick={() => setShowFullGallery(false)}>
-          <button className="absolute top-6 right-6 text-white/70 hover:text-white p-3 rounded-full hover:bg-white/10 transition-colors bg-black/50"><X className="w-8 h-8" /></button>
-          <div className="w-full max-w-6xl max-h-full overflow-y-auto scrollbar-hide" onClick={e => e.stopPropagation()}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {gallery.map((img, i) => (
-                <div key={i} className="relative group rounded-2xl overflow-hidden cursor-pointer aspect-video md:aspect-square" onClick={() => { setActiveGalleryIdx(i); setShowFullGallery(false); }}>
-                   <img src={img} alt={`${place.name} ${i + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                   <div className="absolute inset-0 bg-vercel-violet/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                     <ImageIcon className="w-8 h-8 text-white drop-shadow-lg" />
-                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Quick Info Cards ── */}
-      <section className="max-w-7xl mx-auto w-full px-4 -mt-6 relative z-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Quick Info */}
+      <section style={{ maxWidth: '1280px', margin: '-2rem auto 3rem', width: '100%', padding: '0 2.5rem', position: 'relative', zIndex: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
           {[
-            { label: 'Best Time to Visit', value: place.bestTime || 'Any Season', icon: Clock, color: 'text-blue-500 bg-blue-500/10 border-blue-500/20' },
-            { label: 'Safety Rating', value: place.safetyRating || 'Safe', icon: Compass, color: 'text-green-500 bg-green-500/10 border-green-500/20' },
-            { label: 'Average Cost', value: place.avgCost || '₹2,000/day', icon: IndianRupee, color: 'text-amber-500 bg-amber-500/10 border-amber-500/20' },
-            { label: 'Category', value: place.category, icon: MapPin, color: 'text-vercel-violet bg-vercel-violet/10 border-vercel-violet/20' },
+            { label: 'Best Time to Visit', value: place.bestTime || 'Any Season', icon: Clock },
+            { label: 'Safety Rating', value: place.safetyRating || 'Safe', icon: Compass },
+            { label: 'Average Cost', value: place.avgCost || '₹2,000/day', icon: IndianRupee },
+            { label: 'Category', value: place.category, icon: MapPin },
           ].map(info => (
-            <div key={info.label} className={`px-5 py-4 rounded-2xl bg-card border shadow-lg flex flex-col md:flex-row items-start md:items-center gap-4 hover:-translate-y-1 transition-transform ${info.color.split(' ')[2]}`}>
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${info.color.split(' ').slice(0, 2).join(' ')}`}>
-                <info.icon className="w-6 h-6" />
+            <div key={info.label} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, borderRadius: '20px', boxShadow: dark ? '0 10px 40px rgba(0,0,0,0.5)' : '0 10px 30px rgba(14,19,32,0.06)' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: GOLD_DIM, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <info.icon size={22} color={GOLD} />
               </div>
               <div>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">{info.label}</p>
-                <p className="text-base font-black text-foreground">{info.value}</p>
+                <p style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), marginBottom: '4px' }}>{info.label}</p>
+                <p style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{info.value}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Tabs Content Area ── */}
-      <section className="max-w-7xl mx-auto w-full px-4 mt-12 mb-20">
-        <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide border-b border-border/50">
-          {(['overview', 'hotels', 'food', 'transport', 'tips'] as const).map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveInfoTab(tab)}
-              className={`px-6 py-3 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-sm flex items-center gap-2 border ${activeInfoTab === tab ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:bg-secondary hover:text-foreground'}`}
-            >
-              {tab === 'overview' && '📋 Overview'}
-              {tab === 'hotels' && `🏨 Accommodations (${place.hotels?.length || 0})`}
-              {tab === 'food' && `🍛 Local Food (${place.foods?.length || 0})`}
-              {tab === 'transport' && `🚌 Transport (${place.transport?.length || 0})`}
-              {tab === 'tips' && `💡 Tips (${place.tips?.length || 0})`}
-            </button>
-          ))}
+      {/* Content Area */}
+      <section style={{ maxWidth: '1280px', margin: '0 auto 5rem', width: '100%', padding: '0 2.5rem' }}>
+        {/* Tabs */}
+        <div className="no-scrollbar" style={{ display: 'flex', gap: '12px', overflowX: 'auto', borderBottom: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, paddingBottom: '1rem', marginBottom: '2.5rem' }}>
+          {TABS.map(tab => {
+            let tb = tab === 'overview' ? '📋 Overview' : tab === 'hotels' ? `🏨 Accommodations (${place.hotels?.length || 0})` : tab === 'food' ? `🍛 Local Food (${place.foods?.length || 0})` : tab === 'transport' ? `🚌 Transport (${place.transport?.length || 0})` : `💡 Tips (${place.tips?.length || 0})`;
+            return (
+              <button key={tab} onClick={() => setActiveInfoTab(tab)} style={{ padding: '10px 24px', borderRadius: '999px', border: `1px solid ${activeInfoTab === tab ? GOLD : dark ? DARK_BORDER : LIGHT_BORDER}`, background: activeInfoTab === tab ? GOLD_DIM : 'transparent', ...body('0.9rem', activeInfoTab === tab ? GOLD : dark ? 'rgba(255,255,255,0.7)' : '#6B6860'), fontWeight: activeInfoTab === tab ? 700 : 500, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
+                {tb}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="py-8">
-          {/* Overview */}
-          {activeInfoTab === 'overview' && (
-            <div className="grid lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-8">
-                {/* Description */}
-                <div>
-                  <h2 className="text-2xl font-black text-foreground mb-3">About {place.name}</h2>
-                  <p className="text-muted-foreground leading-relaxed">{place.description || 'A popular destination worth exploring.'}</p>
-                </div>
-
-                {/* YouTube */}
-                {place.youtube && (
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
-                      <Video className="w-5 h-5 text-red-500" /> Video Guide
-                    </h3>
-                    <div className="rounded-2xl overflow-hidden border border-border aspect-video">
-                      <iframe
-                        src={place.youtube}
-                        title={`${place.name} video`}
-                        className="w-full h-full"
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Culture */}
-                {place.culture && place.culture.length > 0 && (
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground mb-3">🎭 Local Culture</h3>
-                    <div className="grid grid-cols-2 gap-3">
-                      {place.culture.map(c => (
-                        <div key={c} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
-                          <span className="text-lg">✨</span>
-                          <span className="text-sm text-foreground">{c}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+        {/* Tab Content */}
+        {activeInfoTab === 'overview' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '4rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+              <div>
+                <h2 style={{ ...display('2rem', false, 700), color: dark ? '#fff' : '#0E1320', marginBottom: '1rem' }}>About {place.name}</h2>
+                <p style={{ ...body('1rem', dark ? 'rgba(255,255,255,0.6)' : '#6B6860'), lineHeight: 1.8 }}>{place.description || 'A popular destination worth exploring.'}</p>
               </div>
 
-              {/* Side card */}
-              <div className="space-y-4">
-                <div className="p-5 rounded-2xl bg-gradient-to-br from-vercel-violet/10 to-neon-cyan/5 border border-vercel-violet/20">
-                  <h4 className="font-bold text-foreground mb-3">🤖 AI Travel Plan</h4>
-                  <p className="text-sm text-muted-foreground mb-4">Get a complete AI-generated itinerary including this place.</p>
-                  <Link to={`/assistant?q=${encodeURIComponent(`Plan a trip to ${place.name}, ${stateInfo.name}`)}`} className="block w-full text-center bg-gradient-to-r from-vercel-violet to-vercel-violet text-white font-bold py-3 rounded-xl hover:opacity-90 transition-opacity text-sm">
-                    <Sparkles className="w-4 h-4 inline mr-1" /> Generate Itinerary
-                  </Link>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-card border border-border">
-                  <h4 className="font-bold text-foreground mb-3">📍 Nearby Places</h4>
-                  <div className="space-y-2">
-                    {places.filter(p => p.slug !== placeSlug).slice(0, 4).map(p => (
-                      <Link key={p.slug} to={`/explore/${stateSlug}/${p.slug}`} className="flex items-center gap-3 p-2 rounded-xl hover:bg-secondary transition-colors">
-                        <img src={p.img} className="w-10 h-10 rounded-lg object-cover" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground truncate">{p.name}</p>
-                          <p className="text-xs text-muted-foreground">⭐ {p.rating}</p>
-                        </div>
-                        <ChevronRight className="w-3 h-3 text-muted-foreground" />
-                      </Link>
-                    ))}
+              {(() => {
+                const ytUrl = place.youtubeVideos?.[0] || place.youtube;
+                if (!ytUrl) return null;
+                let embedUrl = ytUrl.includes('watch?v=') ? ytUrl.replace('watch?v=', 'embed/') : ytUrl.includes('youtu.be/') ? ytUrl.replace('youtu.be/', 'youtube.com/embed/') : ytUrl;
+                return (
+                  <div>
+                    <h3 style={{ ...display('1.6rem', false, 700), color: dark ? '#fff' : '#0E1320', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}><Video size={20} color="#EF4444" /> Virtual Tour</h3>
+                    <div style={{ borderRadius: '24px', overflow: 'hidden', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, aspectRatio: '16/9' }}>
+                      <iframe src={embedUrl} title="Video guide" style={{ width: '100%', height: '100%', border: 'none' }} allowFullScreen />
+                    </div>
                   </div>
+                );
+              })()}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+              <div style={{ padding: '2rem', borderRadius: '24px', background: `linear-gradient(135deg, ${GOLD_DIM}, transparent)`, border: `1px solid ${GOLD}44`, textAlign: 'center' }}>
+                <h4 style={{ ...display('1.5rem', false, 700), color: dark ? '#fff' : '#0E1320', marginBottom: '0.5rem' }}>🤖 AI Travel Plan</h4>
+                <p style={{ ...body('0.9rem', dark ? 'rgba(255,255,255,0.6)' : '#6B6860'), marginBottom: '1.5rem', lineHeight: 1.6 }}>Get a complete AI-generated itinerary tailored to you.</p>
+                <Link to={`/assistant?q=Plan a trip to ${place.name}`} style={{ display: 'block', padding: '14px', background: GOLD, color: DARK_BG, textDecoration: 'none', borderRadius: '14px', ...body('0.9rem', DARK_BG), fontWeight: 700, letterSpacing: '0.05em' }}>
+                  Generate Itinerary
+                </Link>
+              </div>
+
+              <div style={{ padding: '2rem', borderRadius: '24px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+                <h4 style={{ ...display('1.4rem', false, 700), color: dark ? '#fff' : '#0E1320', marginBottom: '1.5rem' }}>Nearby Places</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {places.filter(p => p.slug !== placeSlug).slice(0, 3).map(p => (
+                    <Link to={`/explore/${stateSlug}/${p.slug}`} key={p.slug} style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }} className="hover-text hover:opacity-80">
+                      <img src={p.img} style={{ width: '56px', height: '56px', borderRadius: '12px', objectFit: 'cover' }} />
+                      <div>
+                        <h5 style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 600, marginBottom: '2px' }} className="hover-text">{p.name}</h5>
+                        <span style={{ ...label('#6B6860') }}>⭐ {p.rating}</span>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Hotels */}
-          {activeInfoTab === 'hotels' && (
-            <div className="space-y-4">
-              {(place.hotels && place.hotels.length > 0) ? place.hotels.map((h, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border hover:border-vercel-violet/30 transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0"><Hotel className="w-6 h-6 text-blue-500" /></div>
-                  <div className="flex-1">
-                    <p className="font-bold text-foreground">{h.name}</p>
-                    <p className="text-xs text-muted-foreground">{h.tier}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-foreground">{h.price}</p>
-                    <p className="text-xs text-yellow-500">⭐ {h.rating}</p>
-                  </div>
+        {/* Other tabs placeholder layout */}
+        {activeInfoTab !== 'overview' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.5rem' }}>
+            {/* Dynamic mapping based on tab */}
+            {activeInfoTab === 'hotels' && place.hotels?.map((h, i) => (
+              <div key={i} style={{ padding: '1.5rem', borderRadius: '20px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: GOLD_DIM, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Hotel size={20} color={GOLD} /></div>
+                <div style={{ flex: 1 }}>
+                  <h4 style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{h.name}</h4>
+                  <span style={{ ...label('#6B6860') }}>{h.tier}</span>
                 </div>
-              )) : <p className="text-muted-foreground text-center py-8">No hotel data available yet.</p>}
-            </div>
-          )}
-
-          {/* Food */}
-          {activeInfoTab === 'food' && (
-            <div className="grid md:grid-cols-2 gap-4">
-              {(place.foods && place.foods.length > 0) ? place.foods.map((f, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border">
-                  <span className="text-3xl">{f.veg ? '🥬' : '🍗'}</span>
-                  <div className="flex-1">
-                    <p className="font-bold text-foreground">{f.name}</p>
-                    <p className="text-xs text-muted-foreground">{f.famous}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-foreground">{f.price}</p>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${f.veg ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>{f.veg ? 'Veg' : 'Non-Veg'}</span>
-                  </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{h.price}</p>
+                  <span style={{ ...label('#6B6860') }}>⭐ {h.rating}</span>
                 </div>
-              )) : <p className="text-muted-foreground text-center py-8 col-span-2">No food data available yet.</p>}
-            </div>
-          )}
-
-          {/* Transport */}
-          {activeInfoTab === 'transport' && (
-            <div className="space-y-4">
-              {(place.transport && place.transport.length > 0) ? place.transport.map((t, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
-                    {t.type === 'Flight' ? '✈️' : t.type === 'Train' ? '🚂' : t.type === 'Bus' ? '🚌' : '🚗'}
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-bold text-foreground">{t.type}</p>
-                    <p className="text-xs text-muted-foreground">From {t.from}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-foreground">{t.cost}</p>
-                    <p className="text-xs text-muted-foreground">{t.time}</p>
-                  </div>
+              </div>
+            ))}
+            {activeInfoTab === 'food' && place.foods?.map((f, i) => (
+              <div key={i} style={{ padding: '1.5rem', borderRadius: '20px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ fontSize: '24px' }}>{f.veg ? '🥬' : '🍗'}</div>
+                <div style={{ flex: 1 }}>
+                  <h4 style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{f.name}</h4>
+                  <span style={{ ...label('#6B6860') }}>{f.famous}</span>
                 </div>
-              )) : <p className="text-muted-foreground text-center py-8">No transport data available yet.</p>}
-            </div>
-          )}
-
-          {/* Tips */}
-          {activeInfoTab === 'tips' && (
-            <div className="grid md:grid-cols-2 gap-3">
-              {(place.tips && place.tips.length > 0) ? place.tips.map((tip, i) => (
-                <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-card border border-border">
-                  <span className="text-lg shrink-0">💡</span>
-                  <p className="text-sm text-foreground leading-relaxed">{tip}</p>
+                <div style={{ textAlign: 'right' }}>
+                  <p style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{f.price}</p>
+                  <span style={{ ...label(f.veg ? '#4ade80' : '#f87171') }}>{f.veg ? 'Veg' : 'Non-Veg'}</span>
                 </div>
-              )) : <p className="text-muted-foreground text-center py-8 col-span-2">No tips available yet.</p>}
-            </div>
-          )}
-        </div>
+              </div>
+            ))}
+            {activeInfoTab === 'transport' && place.transport?.map((t, i) => (
+              <div key={i} style={{ padding: '1.5rem', borderRadius: '20px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ fontSize: '24px' }}>{t.type === 'Flight' ? '✈️' : t.type === 'Train' ? '🚂' : '🚌'}</div>
+                <div style={{ flex: 1 }}>
+                  <h4 style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{t.type}</h4>
+                  <span style={{ ...label('#6B6860') }}>From {t.from}</span>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p style={{ ...body('1rem', dark ? '#fff' : '#0E1320'), fontWeight: 700 }}>{t.cost}</p>
+                  <span style={{ ...label('#6B6860') }}>{t.time}</span>
+                </div>
+              </div>
+            ))}
+            {activeInfoTab === 'tips' && place.tips?.map((t, i) => (
+              <div key={i} style={{ padding: '1.5rem', borderRadius: '20px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                <span style={{ fontSize: '20px' }}>💡</span>
+                <p style={{ ...body('0.95rem', dark ? 'rgba(255,255,255,0.8)' : '#0E1320'), lineHeight: 1.6 }}>{t}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
-
       <Footer />
     </div>
-  );
+  )
 }
 
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*                           STATE DETAIL                                     */
-/* ════════════════════════════════════════════════════════════════════════════ */
-
 function StateDetail({ stateSlug }: { stateSlug: string }) {
+  const { theme } = useAppStore(); const dark = theme === 'dark';
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [sortBy, setSortBy] = useState('rating-desc');
   const [budgetFilter, setBudgetFilter] = useState('All');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [stateInfo, setStateInfo] = useState<StateData | null>(null);
+  const [places, setPlaces] = useState<PlaceData[]>([]);
 
-  const stateInfo = STATES_DATA.find(s => s.slug === stateSlug);
-  const places = STATE_PLACES[stateSlug] || defaultPlaces;
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchApi(`/states/${stateSlug}`);
+        if (!mounted) return;
+        setStateInfo(data.state);
+        setPlaces(data.places || []);
+      } catch (err) { console.error(err); } finally { if (mounted) setLoading(false); }
+    };
+    loadData();
+    return () => { mounted = false; }
+  }, [stateSlug]);
 
   const filtered = useMemo(() => {
     let list = [...places];
     if (activeCategory !== 'All') list = list.filter(p => p.category === activeCategory);
     if (budgetFilter !== 'All') list = list.filter(p => p.budget === budgetFilter);
     if (search) list = list.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.tags.some(t => t.toLowerCase().includes(search.toLowerCase())));
-
     const [field, dir] = sortBy.split('-');
     list.sort((a, b) => {
       if (field === 'rating') return dir === 'desc' ? b.rating - a.rating : a.rating - b.rating;
       if (field === 'name') return dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
       return 0;
-    });
-    return list;
+    }); return list;
   }, [search, activeCategory, sortBy, budgetFilter, places]);
 
-  if (!stateInfo) return <div className="p-12 text-center text-foreground font-bold text-xl">State not found</div>;
+  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: dark ? DARK_BG : LIGHT_BG }}><Loader2 size={40} color={GOLD} className="animate-spin" /></div>;
+  if (!stateInfo) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: dark ? DARK_BG : LIGHT_BG }}><h2 style={{ ...display('2rem', false, 700), color: dark ? '#fff' : '#0E1320' }}>State not found</h2></div>;
 
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: dark ? DARK_BG : LIGHT_BG }}>
+      <StyleOverrides />
       {/* Hero */}
-      <section className="relative w-full h-[45vh] md:h-[55vh] overflow-hidden">
-        <img src={stateInfo.img} alt={stateInfo.name} className="w-full h-full object-cover scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-black/40 to-transparent" />
-        <div className="absolute top-6 left-6 z-10">
-          <Link to="/explore" className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/40 backdrop-blur-md text-white text-sm font-bold hover:bg-black/60 transition-colors shadow-sm">
-            <ArrowLeft className="w-4 h-4" /> All States
+      <section style={{ position: 'relative', width: '100%', height: '55vh' }}>
+        <img src={stateInfo.img} alt={stateInfo.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,12,24,0.9), rgba(8,12,24,0.3))' }} />
+
+        <div style={{ position: 'absolute', top: '24px', left: '32px', zIndex: 10 }}>
+          <Link to="/explore" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '999px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', textDecoration: 'none', ...body('0.85rem', '#fff'), fontWeight: 600 }}>
+            <ArrowLeft size={16} /> All States
           </Link>
         </div>
-        <div className="absolute bottom-10 left-0 right-0 px-6">
-          <div className="max-w-7xl mx-auto text-center md:text-left transition-all">
-            <h1 className="text-5xl md:text-7xl font-black text-white drop-shadow-xl tracking-tight mb-2">{stateInfo.name}</h1>
-            <p className="text-white/80 text-lg md:text-xl mt-2 max-w-2xl font-medium drop-shadow-md">{stateInfo.tagline}</p>
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-6">
-              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md text-white text-sm font-bold shadow-sm">📍 {stateInfo.places} places</span>
-              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md text-white text-sm font-bold shadow-sm">🌤️ Best: {stateInfo.bestSeason}</span>
-              <span className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-vercel-violet/80 backdrop-blur-md text-white text-sm font-bold shadow-sm">🏷️ {stateInfo.category}</span>
+
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '3rem 2.5rem' }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h1 style={{ ...display("clamp(3.5rem, 6vw, 6rem)", false, 700), color: '#fff', lineHeight: 1, marginBottom: '1rem', textShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>{stateInfo.name}</h1>
+            <p style={{ ...body('1.2rem', 'rgba(255,255,255,0.8)'), maxWidth: '700px', lineHeight: 1.6 }}>{stateInfo.tagline}</p>
+            <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+              <span style={{ ...label('#fff'), background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', padding: '10px 20px', borderRadius: '12px' }}>📍 {stateInfo.places} places</span>
+              {stateInfo.bestSeason && <span style={{ ...label('#fff'), background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', padding: '10px 20px', borderRadius: '12px' }}>🌤️ {stateInfo.bestSeason}</span>}
             </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full flex flex-col md:flex-row gap-8">
-        
-        {/* Mobile Filter Toggle */}
-        <button 
-          onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)} 
-          className="md:hidden flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-card border border-border shadow-sm font-bold text-foreground active:scale-[0.98] transition-all"
-        >
-          <Filter className="w-5 h-5" /> Filter & Sorting
-        </button>
+      {/* Main Content */}
+      <div style={{ maxWidth: '1280px', margin: '0 auto', width: '100%', padding: '3rem 2.5rem', display: 'flex', gap: '3rem' }}>
+        <aside style={{ width: '280px', display: 'none' }} className="md:block">
+          <div style={{ position: 'sticky', top: '100px', display: 'flex', flexDirection: 'column', gap: '1.5rem', padding: '2rem', borderRadius: '24px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+            <h3 style={{ ...display('1.4rem', false, 700), color: dark ? '#fff' : '#0E1320', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}><SlidersHorizontal size={18} color={GOLD} /> Filters</h3>
 
-        {/* Left Sidebar */}
-        <aside className={`w-full md:w-72 shrink-0 transition-all duration-300 ease-in-out ${isMobileFilterOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="sticky top-24 space-y-6">
-            <div className="p-6 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg">
-              <h3 className="font-bold text-xl text-foreground mb-6 flex items-center gap-2 border-b border-border pb-4">
-                <SlidersHorizontal className="w-5 h-5 text-vercel-violet"/> Filters & Sorting
-              </h3>
-              
-              <div className="space-y-5">
-                {/* Search */}
-                <div>
-                  <label className="text-sm font-bold text-foreground mb-2 block">Search {stateInfo.name}</label>
-                  <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Places, activities..." className="w-full pl-10 pr-4 py-2.5 bg-background border border-border text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow" />
-                  </div>
-                </div>
-
-                {/* Budget */}
-                <div>
-                  <label className="text-sm font-bold text-foreground mb-2 block">Budget Tier</label>
-                  <select value={budgetFilter} onChange={e => setBudgetFilter(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
-                    <option value="All">💰 All Budgets</option>
-                    {FILTERS.budget.map(b => <option key={b} value={b}>{b}</option>)}
-                  </select>
-                </div>
-
-                {/* Sort */}
-                <div>
-                   <label className="text-sm font-bold text-foreground mb-2 block">Sort By</label>
-                   <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
-                     {SORT_OPTIONS.filter(s => s.id.startsWith('rating') || s.id.startsWith('name')).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-                   </select>
-                </div>
-
-                {/* Clear Filters */}
-                <button 
-                  onClick={() => { setSearch(''); setActiveCategory('All'); setBudgetFilter('All'); setSortBy('rating-desc'); }} 
-                  className="w-full py-3 mt-4 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-xl font-bold transition-colors"
-                >
-                   Clear All Filters
-                </button>
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Search</label>
+              <div style={{ position: 'relative' }}>
+                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6B6860' }} />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search places..." style={{ width: '100%', padding: '12px 12px 12px 36px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }} />
               </div>
+            </div>
+
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Budget</label>
+              <select value={budgetFilter} onChange={e => setBudgetFilter(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }}>
+                <option value="All">All Budgets</option>
+                {FILTERS.budget.map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Sort By</label>
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }}>
+                {SORT_OPTIONS.filter(s => s.id.startsWith('rating') || s.id.startsWith('name')).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
             </div>
           </div>
         </aside>
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0">
-          
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
-            {/* Top category pills */}
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide flex-1">
-              {PLACE_CATEGORIES.map(cat => (
-                <button 
-                  key={cat.id} 
-                  onClick={() => setActiveCategory(cat.id)} 
-                  className={`px-5 py-2.5 rounded-[2rem] text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${activeCategory === cat.id ? 'bg-vercel-violet text-white border-vercel-violet shadow-md' : 'bg-card border-border text-foreground hover:bg-vercel-violet/10 hover:border-vercel-violet/30'}`}
-                >
-                  {cat.icon} {cat.label}
-                </button>
-              ))}
-            </div>
-
-            {/* View toggle */}
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-sm font-semibold text-muted-foreground bg-secondary px-3 py-1.5 rounded-lg border border-border">{filtered.length} results</span>
-              <div className="flex gap-1 bg-secondary rounded-xl border border-border p-1">
-                <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Grid3X3 className="w-4 h-4" /></button>
-                <button onClick={() => setViewMode('list')} className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}><List className="w-4 h-4" /></button>
-              </div>
-            </div>
+        <main style={{ flex: 1 }}>
+          <div className="no-scrollbar" style={{ display: 'flex', gap: '12px', overflowX: 'auto', marginBottom: '2rem', paddingBottom: '0.5rem' }}>
+            {PLACE_CATEGORIES.map(cat => (
+              <button key={cat.id} onClick={() => setActiveCategory(cat.id)} style={{ padding: '10px 24px', borderRadius: '999px', border: `1px solid ${activeCategory === cat.id ? GOLD : dark ? DARK_BORDER : LIGHT_BORDER}`, background: activeCategory === cat.id ? GOLD : dark ? DARK_SURFACE : '#fff', ...body('0.9rem', activeCategory === cat.id ? '#080C18' : dark ? 'rgba(255,255,255,0.7)' : '#0E1320'), fontWeight: activeCategory === cat.id ? 700 : 500, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.2s', display: 'flex', items: 'center', gap: '8px' }}>
+                {cat.icon} {cat.label}
+              </button>
+            ))}
           </div>
 
-          {/* Grid View */}
-          {viewMode === 'grid' && (
-            <div className="flex flex-wrap gap-5">
-              {filtered.map(place => (
-                <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="group flex-grow basis-[300px] min-w-[280px] max-w-full rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-2xl transition-all duration-300">
-                  <div className="h-52 relative overflow-hidden">
-                    <img src={place.img} alt={place.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <div className="absolute top-4 left-4 flex gap-1.5 flex-wrap">
-                      {place.tags.slice(0, 2).map(tag => <span key={tag} className="text-[10px] px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">{tag}</span>)}
-                    </div>
-                    <span className="absolute top-4 right-4 text-xs px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md text-white font-bold shadow-sm">{place.budget}</span>
-                    {place.youtube && <span className="absolute bottom-4 right-4 text-xs px-3 py-1.5 rounded-full bg-red-500 text-white font-bold flex items-center gap-1 shadow-md"><Play className="w-3.5 h-3.5" /> Video</span>}
-                  </div>
-                  <div className="p-5">
-                    <h3 className="text-xl font-bold text-foreground group-hover:text-vercel-violet transition-colors mb-1 truncate">{place.name}</h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{place.description || 'Explore this amazing destination.'}</p>
-                    <div className="flex items-center justify-between mt-4 border-t border-border pt-3">
-                      <span className="flex items-center gap-1 text-sm font-bold text-foreground"><Star className="w-4 h-4 text-yellow-400 fill-yellow-400" /> {place.rating}</span>
-                      <span className="text-sm text-vercel-violet font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">Details <ChevronRight className="w-4 h-4" /></span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+          <p style={{ ...body('0.9rem', dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), marginBottom: '1.5rem' }}>{filtered.length} locations found</p>
 
-          {/* List View */}
-          {viewMode === 'list' && (
-            <div className="space-y-4">
-              {filtered.map(place => (
-                <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-card border border-border hover:border-vercel-violet/40 hover:shadow-xl transition-all duration-300 group">
-                  <div className="w-full sm:w-40 h-40 sm:h-28 rounded-xl overflow-hidden shrink-0 relative">
-                    <img src={place.img} alt={place.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                    {place.youtube && <div className="absolute inset-0 bg-black/20 flex items-center justify-center"><Video className="w-6 h-6 text-white drop-shadow-md" /></div>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2rem' }}>
+            {filtered.map(place => (
+              <Link to={`/explore/${stateSlug}/${place.slug}`} key={place.slug} className="hover-card" style={{ display: 'block', textDecoration: 'none', borderRadius: '24px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, overflow: 'hidden', transition: 'all 0.3s ease' }}>
+                <div style={{ height: '220px', position: 'relative', overflow: 'hidden' }}>
+                  <img src={place.img} alt={place.name} className="hover-img" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,12,24,0.8), transparent)' }} />
+                  <div style={{ position: 'absolute', top: '16px', left: '16px', display: 'flex', gap: '6px' }}>
+                    {place.tags.slice(0, 2).map(t => <span key={t} style={{ ...label('#fff'), background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)', padding: '4px 10px', borderRadius: '100px' }}>{t}</span>)}
                   </div>
-                  <div className="flex-1 min-w-0 w-full">
-                    <div className="flex items-center gap-3 mb-1">
-                      <h3 className="text-lg font-bold text-foreground group-hover:text-vercel-violet transition-colors truncate">{place.name}</h3>
-                      <span className="text-[10px] px-2.5 py-1 rounded-full bg-secondary text-foreground font-bold shrink-0">{place.budget}</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{place.description || 'Explore this destination.'}</p>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {place.tags.slice(0, 3).map(tag => <span key={tag} className="text-[10px] px-2.5 py-1 rounded-full bg-vercel-violet/10 text-vercel-violet font-bold">{tag}</span>)}
-                      <div className="flex items-center gap-1 text-sm font-bold text-foreground ml-auto"><Star className="w-4 h-4 text-yellow-400 fill-yellow-400" /> {place.rating}</div>
-                    </div>
+                  <span style={{ position: 'absolute', top: '16px', right: '16px', ...label('#fff'), background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(10px)', padding: '6px 12px', borderRadius: '100px' }}>{place.budget}</span>
+                </div>
+                <div style={{ padding: '1.5rem' }}>
+                  <h3 className="hover-text" style={{ ...display('1.4rem', false, 700), color: dark ? '#fff' : '#0E1320', marginBottom: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{place.name}</h3>
+                  <p style={{ ...body('0.9rem', dark ? 'rgba(255,255,255,0.5)' : '#6B6860'), display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.6 }}>{place.description || 'Explore this stunning destination.'}</p>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1.5rem', paddingTop: '1rem', borderTop: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+                    <span style={{ ...label(GOLD), display: 'flex', alignItems: 'center', gap: '4px' }}><Star size={14} fill={GOLD} /> {place.rating}</span>
+                    <span className="hover-text" style={{ ...label(GOLD), display: 'flex', alignItems: 'center', gap: '4px' }}>Explore <ChevronRight size={14} /></span>
                   </div>
-                  <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-secondary group-hover:bg-vercel-violet/10 shrink-0 transition-colors">
-                    <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-vercel-violet transition-colors" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {filtered.length === 0 && (
-            <div className="text-center py-32 bg-card rounded-3xl border border-border border-dashed mt-4">
-              <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
-                 <MapPin className="w-10 h-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-2xl font-black text-foreground mb-3">No places found</h3>
-              <p className="text-muted-foreground text-lg mb-6">We couldn't find any destinations matching your criteria in {stateInfo.name}.</p>
-              <button onClick={() => { setSearch(''); setActiveCategory('All'); setBudgetFilter('All'); }} className="px-6 py-3 bg-vercel-violet text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
-                Clear Filters
-              </button>
-            </div>
-          )}
+                </div>
+              </Link>
+            ))}
+          </div>
         </main>
       </div>
-
       <Footer />
     </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*                         MAIN EXPLORE PAGE                                  */
-/* ════════════════════════════════════════════════════════════════════════════ */
-
-export default function Explore() {
-  const { stateSlug, placeSlug } = useParams();
-
-  // Route: /explore/:stateSlug/:placeSlug → city detail
-  if (stateSlug && placeSlug) return <PlaceDetail stateSlug={stateSlug} placeSlug={placeSlug} />;
-  // Route: /explore/:stateSlug → state detail
-  if (stateSlug) return <StateDetail stateSlug={stateSlug} />;
-
-  return <ExploreMain />;
+  )
 }
 
 function ExploreMain() {
+  const { theme, t } = useAppStore(); const dark = theme === 'dark';
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('places-desc');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [seasonFilter, setSeasonFilter] = useState('All');
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [statesList, setStatesList] = useState<StateData[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchApi('/states');
+        if (!mounted) return;
+        setStatesList(data || []);
+      } catch (err) { console.error(err); } finally { if (mounted) setLoading(false); }
+    };
+    loadData();
+    return () => { mounted = false; }
+  }, []);
 
   const filteredStates = useMemo(() => {
-    let list = [...STATES_DATA];
-    if (search) list = list.filter(s => s.name.toLowerCase().includes(search.toLowerCase()) || s.famous.toLowerCase().includes(search.toLowerCase()) || s.tagline.toLowerCase().includes(search.toLowerCase()));
+    let list = [...statesList];
+    if (search) {
+      list = list.filter(s => (s.name && s.name.toLowerCase().includes(search.toLowerCase())) || (s.tagline && s.tagline.toLowerCase().includes(search.toLowerCase())));
+    }
     if (categoryFilter !== 'All') list = list.filter(s => s.category === categoryFilter);
     if (seasonFilter !== 'All') list = list.filter(s => s.bestSeason === seasonFilter || s.bestSeason === 'Any');
 
     const [field, dir] = sortBy.split('-');
     list.sort((a, b) => {
       if (field === 'name') return dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
-      if (field === 'places') return dir === 'desc' ? b.places - a.places : a.places - b.places;
+      if (field === 'places') return dir === 'desc' ? (b.places || 0) - (a.places || 0) : (a.places || 0) - (b.places || 0);
       return 0;
     });
     return list;
-  }, [search, sortBy, categoryFilter, seasonFilter]);
+  }, [search, sortBy, categoryFilter, seasonFilter, statesList]);
 
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: dark ? DARK_BG : LIGHT_BG, transition: 'background 0.3s ease' }}>
+      <StyleOverrides />
       {/* Header */}
-      <div className="bg-gradient-to-br from-vercel-violet/5 via-background to-neon-cyan/5 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-10 text-center md:text-left">
-          <h1 className="text-4xl md:text-5xl font-black text-foreground mb-3 tracking-tight">Explore India <br className="md:hidden" /><span className="text-vercel-violet">By State & Cities</span></h1>
-          <p className="text-muted-foreground text-lg max-w-2xl">Discover 28 states, 8 union territories, and thousands of incredible destinations curated just for you.</p>
+      <div style={{ padding: '4rem 2.5rem', background: dark ? `linear-gradient(to bottom, ${DARK_SURFACE}, ${DARK_BG})` : `linear-gradient(to bottom, #fff, ${LIGHT_BG})`, borderBottom: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+          <h1 style={{ ...display('clamp(2.5rem, 5vw, 4rem)', true, 700), color: dark ? '#fff' : '#0E1320', lineHeight: 1, marginBottom: '1rem' }}>Explore India <br /><span style={{ fontStyle: 'normal', color: GOLD }}>By State & Cities</span></h1>
+          <p style={{ ...body('1.1rem', dark ? 'rgba(255,255,255,0.6)' : '#6B6860'), maxWidth: '700px', lineHeight: 1.6 }}>Discover 28 states, 8 union territories, and thousands of incredible destinations curated just for you.</p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full flex flex-col md:flex-row gap-8">
-        
-        {/* Mobile Filter Toggle */}
-        <button 
-          onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)} 
-          className="md:hidden flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-card border border-border shadow-sm font-bold text-foreground active:scale-[0.98] transition-all"
-        >
-          <Filter className="w-5 h-5" /> Filter & Sorting
-        </button>
+      <div style={{ maxWidth: '1280px', margin: '0 auto', width: '100%', padding: '3rem 2.5rem', display: 'flex', gap: '3rem' }}>
+        <aside style={{ width: '280px', display: 'none' }} className="md:block">
+          <div style={{ position: 'sticky', top: '100px', display: 'flex', flexDirection: 'column', gap: '1.5rem', padding: '2rem', borderRadius: '24px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+            <h3 style={{ ...display('1.4rem', false, 700), color: dark ? '#fff' : '#0E1320', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}><SlidersHorizontal size={18} color={GOLD} /> Filters</h3>
 
-        {/* Left Sidebar */}
-        <aside className={`w-full md:w-72 shrink-0 transition-all duration-300 ease-in-out ${isMobileFilterOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="sticky top-24 space-y-6">
-            <div className="p-6 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg">
-              <h3 className="font-bold text-xl text-foreground mb-6 flex items-center gap-2 border-b border-border pb-4">
-                <SlidersHorizontal className="w-5 h-5 text-vercel-violet"/> Filters & Sorting
-              </h3>
-              
-              <div className="space-y-5">
-                {/* Search */}
-                <div>
-                  <label className="text-sm font-bold text-foreground mb-2 block">Search</label>
-                  <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="States, places..." className="w-full pl-10 pr-4 py-2.5 bg-background border border-border text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow" />
-                  </div>
-                </div>
-
-                {/* Season */}
-                <div>
-                  <label className="text-sm font-bold text-foreground mb-2 block">Best Season</label>
-                  <select value={seasonFilter} onChange={e => setSeasonFilter(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
-                    <option value="All">🌤️ All Seasons</option>
-                    {FILTERS.season.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-
-                {/* Sort */}
-                <div>
-                   <label className="text-sm font-bold text-foreground mb-2 block">Sort By</label>
-                   <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="w-full bg-background border border-border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-vercel-violet transition-shadow cursor-pointer appearance-none">
-                     {SORT_OPTIONS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-                   </select>
-                </div>
-
-                {/* Clear Filters */}
-                <button 
-                  onClick={() => { setSearch(''); setCategoryFilter('All'); setSeasonFilter('All'); setSortBy('places-desc'); }} 
-                  className="w-full py-3 mt-4 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-xl font-bold transition-colors"
-                >
-                   Clear All Filters
-                </button>
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Search</label>
+              <div style={{ position: 'relative' }}>
+                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#6B6860' }} />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="States, places..." style={{ width: '100%', padding: '12px 12px 12px 36px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }} />
               </div>
+            </div>
+
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Best Season</label>
+              <select value={seasonFilter} onChange={e => setSeasonFilter(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }}>
+                <option value="All">All Seasons</option>
+                {FILTERS.season.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ ...label(dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), display: 'block', marginBottom: '8px' }}>Sort By</label>
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '12px', background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, color: dark ? '#fff' : '#0E1320', outline: 'none', ...body('0.9rem') }}>
+                {SORT_OPTIONS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
             </div>
           </div>
         </aside>
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0">
-          
-          {/* Top category pills */}
-          <div className="flex gap-3 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+        <main style={{ flex: 1 }}>
+          <div className="no-scrollbar" style={{ display: 'flex', gap: '12px', overflowX: 'auto', marginBottom: '2rem', paddingBottom: '0.5rem' }}>
             {['All', ...FILTERS.category].map(c => (
-              <button 
-                key={c} 
-                onClick={() => setCategoryFilter(c)} 
-                className={`px-6 py-2.5 rounded-[2rem] text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${categoryFilter === c ? 'bg-vercel-violet text-white border-vercel-violet shadow-md' : 'bg-card border-border text-foreground hover:bg-vercel-violet/10 hover:border-vercel-violet/30'}`}
-              >
+              <button key={c} onClick={() => setCategoryFilter(c)} style={{ padding: '10px 24px', borderRadius: '999px', border: `1px solid ${categoryFilter === c ? GOLD : dark ? DARK_BORDER : LIGHT_BORDER}`, background: categoryFilter === c ? GOLD : dark ? DARK_SURFACE : '#fff', ...body('0.9rem', categoryFilter === c ? '#080C18' : dark ? 'rgba(255,255,255,0.7)' : '#0E1320'), fontWeight: categoryFilter === c ? 700 : 500, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
                 {c}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center justify-between mb-6">
-             <span className="text-sm font-semibold text-muted-foreground bg-secondary px-3 py-1.5 rounded-lg border border-border">Showing {filteredStates.length} amazing states</span>
-          </div>
+          <p style={{ ...body('0.9rem', dark ? 'rgba(255,255,255,0.4)' : '#6B6860'), marginBottom: '1.5rem' }}>{filteredStates.length} amazing states</p>
 
-          {/* Dynamic Flex/Masonry Grid Layout */}
-          {/* We use flex-wrap with a basis, so items in a non-full row will stretch out (grow) */}
-          <div className="flex flex-wrap gap-5">
-            {filteredStates.map(state => (
-              <Link to={`/explore/${state.slug}`} key={state.slug} className="group flex-grow basis-[300px] min-w-[280px] max-w-full rounded-2xl bg-card border border-border overflow-hidden hover:border-vercel-violet/40 hover:shadow-2xl transition-all duration-300">
-                <div className="h-56 relative overflow-hidden">
-                  <img src={state.img} alt={state.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="text-xs px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">{state.category}</span>
+          {loading ? <div style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Loader2 size={40} color={GOLD} className="animate-spin" /></div> : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '2rem' }}>
+              {filteredStates.map(state => (
+                <Link to={`/explore/${state.slug}`} key={state.slug} className="hover-card" style={{ display: 'block', textDecoration: 'none', borderRadius: '24px', background: dark ? DARK_SURFACE : '#fff', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}`, overflow: 'hidden', transition: 'all 0.3s ease' }}>
+                  <div style={{ height: '240px', position: 'relative', overflow: 'hidden' }}>
+                    <img src={state.img} alt={state.name} className="hover-img" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,12,24,0.9), transparent)' }} />
+                    <div style={{ position: 'absolute', top: '16px', left: '16px' }}><span style={{ ...label('#fff'), background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)', padding: '6px 12px', borderRadius: '100px' }}>{state.category}</span></div>
+                    {state.bestSeason && <div style={{ position: 'absolute', top: '16px', right: '16px' }}><span style={{ ...label('#fff'), background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)', padding: '6px 12px', borderRadius: '100px' }}>🌤️ {state.bestSeason}</span></div>}
+                    <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px' }}>
+                      <h3 style={{ ...display('1.8rem', false, 700), color: '#fff', textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>{state.name}</h3>
+                      <p style={{ ...body('0.9rem', 'rgba(255,255,255,0.8)'), marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{state.tagline}</p>
+                    </div>
                   </div>
-                  <div className="absolute top-4 right-4">
-                    <span className="text-xs px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-bold shadow-sm">🌤️ {state.bestSeason}</span>
+                  <div style={{ padding: '1.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                      <span style={{ ...label(dark ? 'rgba(255,255,255,0.5)' : '#6B6860'), display: 'flex', alignItems: 'center', gap: '6px' }}><MapPin size={14} color={GOLD} /> {state.places || 0} places</span>
+                      <span className="hover-text" style={{ ...label(GOLD), display: 'flex', alignItems: 'center', gap: '4px' }}>Explore <ChevronRight size={14} /></span>
+                    </div>
+                    <div style={{ background: dark ? 'rgba(255,255,255,0.03)' : '#F7F4EF', padding: '12px', borderRadius: '12px', border: `1px solid ${dark ? DARK_BORDER : LIGHT_BORDER}` }}>
+                      <p style={{ ...body('0.85rem', dark ? 'rgba(255,255,255,0.6)' : '#6B6860') }}>Famous for: <span style={{ color: dark ? '#fff' : '#0E1320', fontWeight: 600 }}>{state.famous || 'Many attractions'}</span></p>
+                    </div>
                   </div>
-                  <div className="absolute bottom-5 left-5 right-5 text-white">
-                    <h3 className="text-2xl font-black drop-shadow-md">{state.name}</h3>
-                    <p className="text-sm text-white/80 line-clamp-1 mt-1 font-medium">{state.tagline}</p>
-                  </div>
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-semibold text-muted-foreground flex items-center gap-2"><MapPin className="w-4 h-4 text-vercel-violet" /> {state.places} popular places</span>
-                    <span className="text-sm font-bold text-vercel-violet flex items-center gap-1 group-hover:translate-x-1 transition-transform">Explore <ChevronRight className="w-4 h-4" /></span>
-                  </div>
-                  <div className="bg-secondary/50 rounded-xl p-3 border border-border/50">
-                     <p className="text-xs text-foreground/80 font-medium">Famous for: <span className="font-bold text-foreground">{state.famous}</span></p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {filteredStates.length === 0 && (
-            <div className="text-center py-32 bg-card rounded-3xl border border-border border-dashed mt-4">
-              <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
-                 <Search className="w-10 h-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-2xl font-black text-foreground mb-3">No states found</h3>
-              <p className="text-muted-foreground text-lg mb-6">We couldn't find any destinations matching your criteria.</p>
-              <button onClick={() => { setSearch(''); setCategoryFilter('All'); setSeasonFilter('All'); }} className="px-6 py-3 bg-vercel-violet text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
-                Clear Filters
-              </button>
+                </Link>
+              ))}
             </div>
           )}
         </main>
       </div>
-
       <Footer />
     </div>
   );
 }
 
+export default function Explore() {
+  const { stateSlug, placeSlug } = useParams();
+  if (stateSlug && placeSlug) return <PlaceDetail stateSlug={stateSlug} placeSlug={placeSlug} />;
+  if (stateSlug) return <StateDetail stateSlug={stateSlug} />;
+  return <ExploreMain />;
+}

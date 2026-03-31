@@ -11,6 +11,11 @@ const PlaceSchema = new mongoose.Schema({
   images: [{ type: String }],        // Legacy field
   gallery: [{ type: String }],       // New: up to 10 photos/videos per city
   youtube: { type: String },
+  youtubeVideos: [{ type: String }], // Array for multiple videos
+
+  // Admin Control
+  showOnHomepage: { type: Boolean, default: false },
+  blogs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Blog' }],
 
   // Meta tags for AI Matching and Filtering
   budgetTier: { type: String, enum: ['Budget', 'Medium', 'Luxury'], default: 'Medium' },

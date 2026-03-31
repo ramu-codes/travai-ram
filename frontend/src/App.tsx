@@ -7,6 +7,7 @@ import FloatingAI from './components/FloatingAI';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
 import Blog from './pages/Blog';
+import BlogDetail from './pages/BlogDetail';
 import Info from './pages/Info';
 import AIAssistant from './pages/AIAssistant';
 import Login from './pages/Login';
@@ -15,7 +16,6 @@ import Onboarding from './pages/Onboarding';
 import PlaceDetail from './pages/PlaceDetail';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
-import CityPage from './pages/CityPage';
 
 function App() {
   const theme = useAppStore((state) => state.theme);
@@ -39,6 +39,7 @@ function App() {
             <Route path="/explore/:stateSlug/:placeSlug" element={<Explore />} />
             <Route path="/place/:slug" element={<PlaceDetail />} />
             <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogDetail />} />
             <Route path="/info" element={<Info />} />
             <Route path="/assistant" element={<AIAssistant />} />
             <Route path="/login" element={<Login />} />
@@ -46,7 +47,7 @@ function App() {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/admin" element={<Admin />} />
-            <Route path="/city/:cityId" element={<CityPage />} />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
