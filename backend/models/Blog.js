@@ -1,3 +1,4 @@
+/** File: models/Blog.js — Editorial travel articles optionally related to a Place document. */
 const mongoose = require('mongoose');
 
 const BlogSchema = new mongoose.Schema({

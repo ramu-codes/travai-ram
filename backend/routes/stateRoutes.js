@@ -1,3 +1,4 @@
+/** File: routes/stateRoutes.js — Public legacy state listing/detail routes retained for compatibility. */
 const express = require('express');
 const router = express.Router();
 const State = require('../models/State');
@@ -27,7 +28,7 @@ router.get('/:slug', async (req, res) => {
     if (!state) return res.status(404).json({ message: 'State not found' });
 
     // Get all published places for this state
-    const places = await Place.find({ state: state.name, status: 'Published' }).sort({ rating: -1 });
+    const places = await Place.find({ state: state.name, status: 'Published' }).sort({ name: 1 });
 
     res.json({ state, places });
   } catch (err) {

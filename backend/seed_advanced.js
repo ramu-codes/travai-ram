@@ -1,4 +1,11 @@
-require('dotenv').config();
+/**
+ * File: seed_advanced.js
+ * Purpose: Legacy development seed for editorial state/place/blog content.
+ * Usage: Run manually against a disposable database after reviewing its records.
+ * Security: Reads MONGODB_URI from backend environment configuration.
+ */
+const path = require('path');
+require('dotenv').config({ path: [path.join(__dirname, '.env.local'), path.join(__dirname, '.env')] });
 const mongoose = require('mongoose');
 const State = require('./models/State');
 const Place = require('./models/Place');

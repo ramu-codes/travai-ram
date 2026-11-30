@@ -1,66 +1,71 @@
-require('dotenv').config();
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
+/**
+ * File: server.js
+ * Purpose: Configures Express, mounts API routes and starts TravAI after MongoDB connects.
+ * Dependencies: config/database.js, route modules and global error middleware.
+ * Workflow: HTTP request -> security middleware -> route -> controller -> model/service.
+ * Security: Uses an allowlisted CORS origin, bounded bodies, headers and rate limits.
+ */
 const path = require('path');
-
-// Import routes
-const authRoutes = require('./routes/authRoutes');
-const placeRoutes = require('./routes/placeRoutes');
-const aiRoutes = require('./routes/aiRoutes');
-const adminRoutes = require('./routes/adminRoutes');
-const stateRoutes = require('./routes/stateRoutes');
-const blogRoutes = require('./routes/blogRoutes');
-const uploadRoutes = require('./routes/uploadRoutes');
+require('dotenv').config({ path: [path.join(__dirname, '.env.local'), path.join(__dirname, '.env')] });
+const express = require('express');
+const cors = require('cors');
+const { connectDatabase, disconnectDatabase } = require('./config/database');
+const { apiLimiter } = require('./middleware/rateLimiters');
+const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const port = Number(process.env.PORT) || 3001;
+const clientOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((value) => value.trim());
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// Simple request logger
+app.disable('x-powered-by');
 app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  });
   next();
 });
+app.use(cors({ origin(origin, callback) { callback(null, !origin || clientOrigins.includes(origin)); }, credentials: false }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { fallthrough: false, maxAge: '1d' }));
+app.use('/api', apiLimiter);
 
-// Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'travai-api', version: '2.0.0' }));
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/places', require('./routes/placeRoutes'));
+app.use('/api/states', require('./routes/stateRoutes'));
+app.use('/api/blogs', require('./routes/blogRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
+app.use('/api/trips', require('./routes/tripRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/upload', require('./routes/uploadRoutes'));
 
-// API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/places', placeRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/states', stateRoutes);
-app.use('/api/blogs', blogRoutes);
-app.use('/api/upload', uploadRoutes);
+app.use(notFound);
+app.use(errorHandler);
 
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error('❌ Unhandled Error:', err);
-  if (res.headersSent) {
-    return next(err)
-  }
-  res.status(500).json({ message: err.message || 'Internal Server Error' });
-});
+let server;
+async function startServer() {
+  await connectDatabase();
+  server = app.listen(port, () => console.log(`TravAI API listening on port ${port}`));
+}
 
-// Health check
-app.get('/', (req, res) => {
-  res.json({ status: 'TravAI API is running', version: '2.0.0' });
-});
+async function shutdown(signal) {
+  console.log(`${signal} received; closing TravAI API.`);
+  if (server) await new Promise((resolve) => server.close(resolve));
+  await disconnectDatabase();
+  process.exit(0);
+}
 
-// Database Connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/travai')
-  .then(() => {
-    console.log('✅ Connected to MongoDB');
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB connection error:', err);
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error('TravAI API failed to start:', error.message);
+    process.exit(1);
   });
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+module.exports = { app, startServer };

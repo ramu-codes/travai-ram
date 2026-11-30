@@ -1,3 +1,8 @@
+/**
+ * File: routes/adminRoutes.js
+ * Purpose: Retains authenticated editorial CRUD for blogs, states, places and users.
+ * Security: requireAdmin runs before every handler; this UI is not exposed by V2.
+ */
 const express = require('express');
 const router = express.Router();
 const { requireAdmin } = require('../middleware/authMiddleware');
@@ -5,6 +10,7 @@ const Blog = require('../models/Blog');
 const State = require('../models/State');
 const Place = require('../models/Place');
 const User = require('../models/User');
+const Trip = require('../models/Trip');
 
 // All admin routes require admin authentication
 router.use(requireAdmin);
@@ -182,7 +188,13 @@ router.get('/users', async (req, res) => {
 
 router.delete('/users/:id', async (req, res) => {
   try {
-    await User.findByIdAndDelete(req.params.id);
+    if (req.params.id === req.user._id.toString()) return res.status(400).json({ message: 'You cannot delete your own account here.' });
+    const target = await User.findById(req.params.id);
+    if (!target) return res.status(404).json({ message: 'User not found' });
+    if (target.isAdmin && await User.countDocuments({ isAdmin: true }) <= 1) {
+      return res.status(400).json({ message: 'The final administrator cannot be deleted.' });
+    }
+    await target.deleteOne();
     res.json({ message: 'User deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
@@ -194,6 +206,9 @@ router.put('/users/:id/role', async (req, res) => {
     if (user._id.toString() === req.user._id.toString()) {
       return res.status(400).json({ message: 'Cannot change your own role' });
     }
+    if (user.isAdmin && await User.countDocuments({ isAdmin: true }) <= 1) {
+      return res.status(400).json({ message: 'The final administrator cannot be demoted.' });
+    }
     user.isAdmin = !user.isAdmin;
     await user.save();
     res.json(user);
@@ -203,25 +218,18 @@ router.put('/users/:id/role', async (req, res) => {
 /* ─── STATS ─── */
 router.get('/stats', async (req, res) => {
   try {
-    const [users, blogs, states, places, publishedBlogs, publishedStates, publishedPlaces, premiumUsers, totalCoinsAgg] = await Promise.all([
+    const [users, blogs, states, places, trips, publishedBlogs, publishedStates, publishedPlaces, draftPlaces] = await Promise.all([
       User.countDocuments(),
       Blog.countDocuments(),
       State.countDocuments(),
       Place.countDocuments(),
+      Trip.countDocuments(),
       Blog.countDocuments({ status: 'Published' }),
       State.countDocuments({ status: 'Published' }),
       Place.countDocuments({ status: 'Published' }),
-      User.countDocuments({ isPremium: true }),
-      User.aggregate([{ $group: { _id: null, total: { $sum: '$coins' } } }])
+      Place.countDocuments({ status: 'Draft' })
     ]);
-    
-    const totalCoins = totalCoinsAgg[0] ? totalCoinsAgg[0].total : 0;
-    
-    res.json({ 
-      users, blogs, states, places, 
-      publishedBlogs, publishedStates, publishedPlaces,
-      premiumUsers, totalCoins
-    });
+    res.json({ users, blogs, states, places, trips, publishedBlogs, publishedStates, publishedPlaces, draftPlaces });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
