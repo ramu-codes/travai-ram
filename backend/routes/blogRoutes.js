@@ -1,3 +1,4 @@
+/** File: routes/blogRoutes.js — Public read-only legacy travel article routes. */
 const express = require('express');
 const router = express.Router();
 const Blog = require('../models/Blog');

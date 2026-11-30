@@ -1,3 +1,8 @@
+/**
+ * File: routes/uploadRoutes.js
+ * Purpose: Admin-only image/video upload compatibility routes with optional Cloudinary.
+ * Security: Limits size/type and resolves deletion only to a direct upload-directory child.
+ */
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -48,7 +53,7 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
+  limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter
 });
 
@@ -112,7 +117,9 @@ router.post('/multiple', requireAdmin, upload.array('files', 10), async (req, re
 
 // Delete a file (admin only)
 router.delete('/:filename', requireAdmin, (req, res) => {
-  const filePath = path.join(uploadDir, req.params.filename);
+  const filename = path.basename(req.params.filename);
+  if (filename !== req.params.filename) return res.status(400).json({ message: 'Invalid filename' });
+  const filePath = path.join(uploadDir, filename);
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
     res.json({ message: 'File deleted' });

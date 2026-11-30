@@ -1,276 +1,160 @@
-# ✈️ TravAI — AI-Powered Travel Planner
+# TravAI V2
 
 **Plan smarter. Explore more. Travel better.**
 
-TravAI is an AI-powered travel planning application that helps users discover destinations and receive personalized travel recommendations based on their budget, interests, preferred environment, and travel distance.
+TravAI is a guest-first MERN travel planning platform for discovering Indian destinations and generating structured, personalized itineraries with Google Gemini. Visitors can explore and plan without creating an account; authentication is required only for personal saved trips, favourites and profile settings.
 
-Built using the MERN stack, Gemini API, and Redis, TravAI simplifies travel planning by combining intelligent recommendations with travel-related information through a user-friendly interface.
+## Implemented features
 
-## ✨ Key Features
+- Responsive destination discovery with search, state, category, budget and sort controls.
+- Destination detail pages with attractions, transport, timing and clearly labelled estimates.
+- Three-step AI planner and validated day-by-day result view.
+- Public AI planning with instance-local request limits.
+- Registration/login with bcrypt password hashing and JWT sessions.
+- Owner-scoped saved trips and favourites in MongoDB.
+- Light, Dark and System themes with persisted preference.
+- Protected responsive admin console for destination CRUD, publishing, metrics and user roles.
+- Idempotent, source-attributed demo catalogue with eight Indian destinations.
+- Route-based frontend code splitting, request cancellation and bundled public fallback content.
+- Centralized backend validation/errors and modular controllers/services/models.
 
-* 🌍 **Destination Discovery:** Explore destinations, attractions, and places across Indian states.
-* 🤖 **AI-Powered Recommendations:** Generate personalized travel suggestions using the Gemini API.
-* 🎯 **Personalized Trip Planning:** Get recommendations based on budget, interests, preferred environment, and travel distance.
-* 🗺️ **Travel Information:** Explore destination highlights, routes, and accommodation information where available.
-* 🔐 **JWT Authentication:** Secure user authentication using JSON Web Tokens.
-* ⚡ **Redis Caching:** Cache frequently requested information to reduce redundant API calls and improve response times.
-* 🔌 **REST API Integration:** Retrieve travel-related information from external services.
-* 🛡️ **API Rate Limiting:** Help protect backend endpoints against excessive requests.
-* 📱 **Responsive Interface:** Access the application through a modern web interface.
+TravAI does not provide booking, live inventory, real-time transport or guaranteed costs. AI results must be verified before travel.
 
-## 🛠️ Tech Stack
+## Architecture
 
-| Technology | Purpose                                   |
-| ---------- | ----------------------------------------- |
-| React.js   | Frontend user interface                   |
-| Node.js    | Backend JavaScript runtime                |
-| Express.js | REST API and server-side logic            |
-| MongoDB    | Database and persistent storage           |
-| Redis      | Caching and performance optimization      |
-| Gemini API | AI-powered travel recommendations         |
-| JWT        | Authentication and authorization          |
-| REST APIs  | Integration with external travel services |
-| JavaScript | Application development                   |
-
-## 🏗️ System Architecture
-
-TravAI follows a client-server architecture built around the MERN stack.
-
-```text
-                  ┌──────────────────────┐
-                  │       User           │
-                  └──────────┬───────────┘
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │    React Frontend    │
-                  │   User Interface     │
-                  └──────────┬───────────┘
-                             │
-                        REST API
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │  Node.js + Express   │
-                  │   Backend Server     │
-                  └──────────┬───────────┘
-                             │
-                ┌────────────┼────────────┐
-                │            │            │
-                ▼            ▼            ▼
-         ┌────────────┐ ┌──────────┐ ┌────────────┐
-         │  MongoDB   │ │  Redis   │ │ Gemini API │
-         │ Persistent │ │  Cache   │ │     AI     │
-         │   Storage  │ │          │ │            │
-         └────────────┘ └──────────┘ └────────────┘
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │ External Travel APIs │
-                  └──────────────────────┘
+```mermaid
+flowchart LR
+    B[React browser client] -->|JSON / Bearer JWT| E[Express API]
+    E --> C[Controllers and validation]
+    C --> M[(MongoDB)]
+    C --> G[Gemini REST API]
+    E --> R[Instance-local rate limits]
 ```
 
-### How It Works
+Redis is not used or required. The memory-backed limiter is appropriate for the intended single-instance deployment; multiple API instances need a compatible shared limiting strategy.
 
-1. Users enter their travel preferences, such as budget, interests, distance, and preferred environment.
-2. The React frontend sends requests to the Express backend.
-3. The backend processes the request and integrates with the Gemini API and relevant travel services.
-4. Redis can serve cached results when applicable, reducing unnecessary repeated requests.
-5. MongoDB stores application data that needs to persist.
-6. The backend returns travel recommendations and relevant destination information to the frontend.
+## Technology
 
-## 🚀 Getting Started
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, JavaScript/JSX, Vite, Tailwind CSS v4, React Router, Lucide React |
+| Backend | Node.js, Express 5, JavaScript, express-rate-limit |
+| Data | MongoDB, Mongoose |
+| Security | bcrypt, JWT, input validation, CORS allowlist, security headers |
+| AI | Gemini REST API called only by the backend |
 
-Follow these instructions to run TravAI locally.
+## Quick start
 
-### Prerequisites
-
-Make sure you have installed:
-
-* [Node.js](https://nodejs.org/)
-* npm
-* [Git](https://git-scm.com/)
-* [MongoDB](https://www.mongodb.com/)
-* [Redis](https://redis.io/)
-
-You will also need a Gemini API key and any credentials required by the external travel APIs configured in the project.
-
-### 1. Clone the Repository
+Prerequisites: Node.js 20.19+, npm and MongoDB.
 
 ```bash
 git clone https://github.com/ramu-codes/travai-ram.git
-```
-
-### 2. Navigate to the Project
-
-```bash
 cd travai-ram
+
+cd backend
+npm install
+copy .env.example .env.local
+
+cd ../frontend
+npm install
+copy .env.example .env.local
 ```
 
-### 3. Install Dependencies
+Edit `backend/.env.local` with a local `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters and, for AI planning, `GEMINI_API_KEY`.
 
-Install the frontend and backend dependencies according to the repository structure.
-
-For example, if the project contains separate `client` and `server` directories:
+Seed the demo catalogue before the first run:
 
 ```bash
-cd server
-npm install
-
-cd ../client
-npm install
+cd backend
+npm run seed:destinations
 ```
 
-**Note:** Adjust these commands if your repository uses different directory names or a single `package.json`.
+To create a local demo administrator, set `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD` in your terminal for one command, then run `npm run seed:admin`. These values are intentionally not stored in source control.
 
-### 4. Configure Environment Variables
-
-Create the required `.env` file in the backend directory.
-
-Example configuration:
-
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_secure_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-REDIS_URL=your_redis_connection_url
-```
-
-Add any additional variables required by your external travel APIs and frontend configuration.
-
-These names are illustrative. Use the exact variable names expected by your source code.
-
-**Security:** Never commit real API keys, database credentials, JWT secrets, or other sensitive values to GitHub.
-
-### 5. Start the Backend
-
-From the backend directory, run the development command configured in its `package.json`.
-
-For example:
+Start the API and client in separate terminals:
 
 ```bash
+cd backend
 npm run dev
 ```
 
-### 6. Start the Frontend
-
-Open another terminal and navigate to the frontend directory.
-
-Run:
-
 ```bash
+cd frontend
 npm run dev
 ```
 
-### 7. Open the Application
+Open `http://localhost:5173`. The API defaults to `http://localhost:3001/api`.
 
-Open the local URL displayed by the frontend development server in your browser.
+## Environment variables
 
-If the frontend uses Vite, the default URL is typically:
+| Variable | Location | Required | Purpose |
+|---|---|---:|---|
+| `MONGODB_URI` | Backend | Yes | MongoDB connection string |
+| `JWT_SECRET` | Backend | Yes | Signs seven-day HS256 sessions |
+| `GEMINI_API_KEY` | Backend | For AI | Server-only Gemini credential |
+| `GEMINI_MODEL` | Backend | No | Defaults to `gemini-2.5-flash` |
+| `CLIENT_URL` | Backend | No | Comma-separated CORS allowlist |
+| `VITE_API_URL` | Frontend | No | Public API base URL |
 
-```text
-http://localhost:5173
+Never place a Gemini key, database string or JWT secret in a `VITE_` variable.
+
+## Verification
+
+```bash
+cd frontend
+npm run build
+npm run lint
+
+cd ../backend
+npm run check
+npm test
 ```
 
-Ensure MongoDB, Redis, and the required external services are configured and accessible before testing the corresponding functionality.
+The latest verification completed the frontend build, backend syntax/unit checks, live local MongoDB login/admin API flow, and one structured Gemini itinerary request successfully.
 
-## ⚡ Performance Optimization
+## Documentation
 
-TravAI uses Redis caching to improve the efficiency of travel-information retrieval.
+- [Project audit](PROJECT_AUDIT.md)
+- [Design system](DESIGN.md)
+- [Project overview](docs/PROJECT_OVERVIEW.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Folder structure](docs/FOLDER_STRUCTURE.md)
+- [File guide](docs/FILE_GUIDE.md)
+- [Frontend](docs/FRONTEND.md)
+- [Backend](docs/BACKEND.md)
+- [Database](docs/DATABASE.md)
+- [API reference](docs/API_REFERENCE.md)
+- [Authentication](docs/AUTHENTICATION.md)
+- [AI integration](docs/AI_INTEGRATION.md)
+- [Data flow](docs/DATA_FLOW.md)
+- [Component guide](docs/COMPONENT_GUIDE.md)
+- [Styling and theme](docs/STYLING_AND_THEME.md)
+- [Security](docs/SECURITY.md)
+- [Environment variables](docs/ENVIRONMENT_VARIABLES.md)
+- [Installation](docs/INSTALLATION.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Testing](docs/TESTING.md)
+- [Admin guide](docs/ADMIN_GUIDE.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Learning guide](docs/LEARNING_GUIDE.md)
+- [Interview preparation](docs/INTERVIEW_PREPARATION.md)
 
-The caching layer can help:
+## Deployment notes
 
-* Reduce repeated requests for frequently accessed information.
-* Avoid unnecessary calls to external services when valid cached data exists.
-* Improve response times for cacheable requests.
-* Reduce redundant processing and external API usage.
+Build the frontend with `npm run build` and serve `frontend/dist` from a static host. Run `backend/server.js` on a Node host with HTTPS, environment secrets and network access to MongoDB/Gemini. Configure `VITE_API_URL` before the frontend build and `CLIENT_URL` on the API.
 
-Actual performance improvements depend on the cache configuration, expiration policies, request patterns, and external service latency.
+## Known limitations
 
-## 🔐 Security
+- Demo destination information and estimates still require editorial review before production use.
+- Remote destination photos require network access and should be replaced with controlled, licensed assets.
+- No password reset, email verification, social login or booking system is displayed or claimed.
+- Browser screenshot QA was unavailable in the implementation environment; responsive CSS, production build, API and unit verification passed.
 
-Security-related measures used in the project include:
+## Security reporting
 
-* JWT-based authentication.
-* API rate limiting.
-* Environment variables for sensitive configuration.
-* Backend request validation and error handling.
+Do not commit `.env` files or credentials. See [Security](docs/SECURITY.md) for the implemented controls and production checklist.
 
-API keys and database credentials should remain server-side and must never be exposed through frontend environment variables.
+## Author
 
-## 📂 Project Structure
-
-The following is a representative structure for a MERN application. Refer to the actual repository for the exact file and directory names.
-
-```text
-travai-ram/
-├── client/                 # React frontend
-│   ├── public/             # Static assets
-│   └── src/
-│       ├── components/     # Reusable UI components
-│       ├── pages/          # Application pages
-│       ├── services/       # API communication
-│       ├── hooks/          # Custom React hooks
-│       └── App.*            # Root application component
-│
-├── server/                 # Node.js and Express backend
-│   ├── config/             # Database and service configuration
-│   ├── controllers/        # Request handlers
-│   ├── middleware/         # Authentication and other middleware
-│   ├── models/             # MongoDB models
-│   ├── routes/             # API routes
-│   ├── services/           # AI and external API integrations
-│   └── server.*             # Backend entry point
-│
-├── README.md
-└── package.json
-```
-
-## 🧪 Testing
-
-Before deploying TravAI, verify the following workflows:
-
-* Application startup and database connectivity.
-* User authentication and protected endpoints.
-* Travel preference submission and recommendation generation.
-* Gemini API connectivity and error handling.
-* External travel API integration.
-* Redis cache behavior.
-* API rate limiting.
-* Frontend responsiveness and backend error handling.
-
-Use the testing scripts available in the repository's `package.json` files.
-
-## 🌐 Deployment
-
-TravAI can be deployed using hosting services that support Node.js applications, React frontends, MongoDB, and Redis.
-
-A typical deployment process involves:
-
-1. Deploying the React frontend.
-2. Deploying the Node.js and Express backend.
-3. Configuring the production MongoDB connection.
-4. Connecting to a managed Redis instance or another supported Redis deployment.
-5. Setting Gemini and external travel API credentials securely.
-6. Configuring the frontend's backend API URL.
-7. Testing authentication, recommendations, and external service integrations.
-
-Ensure all production environment variables are configured on the hosting platform.
-
-## 👨‍💻 Author
-
-**Ramu Chaurasiya**
-
-* GitHub: [ramu-codes](https://github.com/ramu-codes)
-* Project Repository: [travai-ram](https://github.com/ramu-codes/travai-ram)
-
-## 🎯 Project Goal
-
-The goal of TravAI is to make travel planning more accessible and personalized by combining AI-generated recommendations with useful destination information and an efficient backend architecture.
-
----
-
-<p align="center">
-  <strong>TravAI — Your next journey starts here. ✈️</strong>
-</p>
+Ramu Chaurasiya — [GitHub](https://github.com/ramu-codes)

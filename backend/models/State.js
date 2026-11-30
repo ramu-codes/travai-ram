@@ -1,3 +1,4 @@
+/** File: models/State.js — Editorial state/territory records used by legacy state and admin routes. */
 const mongoose = require('mongoose');
 
 const StateSchema = new mongoose.Schema({

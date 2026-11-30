@@ -1,3 +1,4 @@
+/** File: models/AIChatHistory.js — Legacy per-user/city conversation history; not used by the V2 planner. */
 const mongoose = require('mongoose');
 
 const MessageSchema = new mongoose.Schema(

@@ -1,8 +1,15 @@
+/**
+ * File: models/Place.js
+ * Purpose: Defines editable destination content used by public discovery routes.
+ * Used by: Destination, state, blog and admin modules.
+ * Data quality: Ratings/costs have no fabricated defaults; editors must supply them.
+ */
 const mongoose = require('mongoose');
 
 const PlaceSchema = new mongoose.Schema({
   name: { type: String, required: true },
   slug: { type: String, unique: true },
+  city: { type: String, trim: true },
   state: { type: String, required: true },
   description: { type: String },
   tagline: { type: String },
@@ -23,20 +30,41 @@ const PlaceSchema = new mongoose.Schema({
   categories: [{ type: String }],    // e.g. 'beaches', 'mountains'
   category: { type: String, default: 'Place' }, // Place, Accommodation, Activity, Food, Shop, Hidden Gem
   tags: [{ type: String }],
+  travellerTypes: [{ type: String }],
+  activities: [{ type: String }],
+  isTrending: { type: Boolean, default: false },
+  weekendGetaway: { type: Boolean, default: false },
 
   // Display Info
-  rating: { type: Number, default: 4.5 },
+  rating: { type: Number, min: 0, max: 5 },
   estimatedCost: { type: String },
   durationNeeded: { type: String },
   bestTime: { type: String },
   safetyRating: { type: String },
   avgCost: { type: String },
+  dailyBudget: {
+    min: { type: Number, min: 0 },
+    max: { type: Number, min: 0 },
+    currency: { type: String, default: 'INR' },
+    note: { type: String }
+  },
+  nearestAirport: { type: String },
+  nearestRailway: { type: String },
+  weather: { type: String },
+  coordinates: { lat: { type: Number }, lng: { type: Number } },
 
   // Detailed Content
   attractions: [{
     name: { type: String },
     fee: { type: String },
-    timing: { type: String }
+    timing: { type: String },
+    description: { type: String },
+    location: { type: String },
+    duration: { type: String },
+    bestTime: { type: String },
+    image: { type: String },
+    mapUrl: { type: String },
+    tips: [{ type: String }]
   }],
   hotels: [{
     name: { type: String },
@@ -58,6 +86,12 @@ const PlaceSchema = new mongoose.Schema({
   }],
   culture: [{ type: String }],
   tips: [{ type: String }],
+  sources: [{
+    label: { type: String, required: true },
+    url: { type: String, required: true },
+    lastVerifiedAt: { type: Date }
+  }],
+  lastVerifiedAt: { type: Date },
 
   // Status
   status: { type: String, enum: ['Published', 'Draft'], default: 'Draft' },

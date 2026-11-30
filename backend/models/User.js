@@ -1,59 +1,31 @@
+/**
+ * File: models/User.js
+ * Purpose: Defines accounts, profile preferences and application settings.
+ * Used by: Authentication middleware/controllers and owner-scoped resources.
+ * Security: Password contains only a bcrypt hash and is excluded from normal reads.
+ */
 const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
   mobile: { type: String },
-  password: { type: String },
-  googleId: { type: String },
+  password: { type: String, required: true, select: false },
 
   // Role
   isAdmin: { type: Boolean, default: false },
 
-  // Onboarding Preferences
   preferences: {
-    travelType: { type: String, enum: ['solo', 'couple', 'family', 'friends'] },
-    budget: { type: String, enum: ['low', 'medium', 'luxury'] },
+    travelStyle: { type: String, maxlength: 30 },
+    budget: { type: String, maxlength: 30 },
     interests: [{ type: String }],
-    season: [{ type: String }]
   },
 
   // Settings
   settings: {
-    language: { type: String, default: 'en' },
     notifications: { type: Boolean, default: true },
-    emailUpdates: { type: Boolean, default: true }
+    emailUpdates: { type: Boolean, default: false }
   },
-
-  // Coins & Passes
-  coins: { type: Number, default: 50 }, // 50 free coins on signup
-  coinHistory: [{
-    amount: Number,
-    type: { type: String, enum: ['earned', 'spent', 'purchased'] },
-    reason: String,
-    createdAt: { type: Date, default: Date.now }
-  }],
-
-  activePass: {
-    type: { type: String, enum: ['daily', 'weekly', 'monthly'] },
-    purchasedAt: Date,
-    expiresAt: Date
-  },
-
-  // Gamification
-  isPremium: { type: Boolean, default: false },
-  referralCode: { type: String },
-  referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-
-  wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Place' }],
-  trips: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Itinerary' }]
 }, { timestamps: true });
-
-// Generate referral code on creation
-UserSchema.pre('save', function () {
-  if (!this.referralCode) {
-    this.referralCode = this.name.slice(0, 3).toUpperCase() + Math.random().toString(36).slice(2, 7).toUpperCase();
-  }
-});
 
 module.exports = mongoose.model('User', UserSchema);
